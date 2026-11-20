@@ -21,7 +21,7 @@ Run the test suite:
 python -m pytest
 ```
 
-The current test suite contains 67 tests.
+The current test suite contains 167 tests.
 
 ## What Is Tested
 
@@ -38,6 +38,12 @@ The automated tests cover:
 - Empty states and unknown record IDs
 - Query ordering and filtering
 - Transaction rollback behavior
+- Accessibility display settings (`tests/test_accessibility.py`):
+  - Text size and contrast controls appear on every page, including the error page
+  - Controls are real buttons with `aria-pressed` and never submit a form
+  - Font sizes use `rem` and colors come from variables, so the settings can change them
+  - The high-contrast theme defines every color the standard theme does
+  - Text color pairs meet WCAG contrast: 4.5:1 in the standard theme, 7:1 in high contrast
 
 ## Manual UI Checks
 
@@ -51,8 +57,11 @@ The frontend should also be checked manually for:
 - Working patient selection
 - Working appointment, task, message, and result actions
 - Usable keyboard tab order
+- Text size and contrast controls: choose each option, reload, and move to another page to confirm the choice is kept
+- Layout at Extra large text on desktop and phone width (no overlapping text, no sideways scrolling)
+- High contrast on every page, including badges, buttons, and the focus outline
 
-The static frontend is not fully tested by pytest.
+The static frontend is not fully tested by pytest. In particular, pytest does not run `static/display.js` in a browser, so saving and applying the settings is a manual check.
 
 ## Limitations
 

@@ -14,7 +14,7 @@ The diagram above shows the keys of every table and is sized 16:9, so it drops s
 
 ## Notes
 
-- **13 tables, 18 foreign keys.** `patients`, `providers` and `departments` are the three tables that most others point to.
+- **13 tables, 17 foreign keys.** `patients`, `providers` and `departments` are the three tables that most others point to.
 - **One-to-one:** each appointment has at most one visit summary, because `visit_summaries.appointment_id` is `UNIQUE`.
 - **Optional link:** `follow_up_tasks.visit_summary_id` can be empty, because a task does not have to come from a visit.
 - **`notifications` has no foreign key to its source.** `source_type` and `source_id` name a row in `messages`, `test_results`, `follow_up_tasks`, `referrals`, `prescriptions` or `appointments`. SQLite cannot enforce that kind of reference, so the app keeps it correct.

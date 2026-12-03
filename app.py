@@ -214,7 +214,6 @@ def show_appointments(patient, errors=None, form=None, status_code=200):
             patient=patient,
             appointments=db.list_appointments(patient["id"]),
             providers=db.list_providers(),
-            departments=db.list_departments(),
             errors=errors or [],
             form=form or {},
         ),
@@ -305,7 +304,6 @@ def create_app(db_path=None):
         form = {
             "patient_id": clean(request.form.get("patient_id")),
             "provider_id": clean(request.form.get("provider_id")),
-            "department_id": clean(request.form.get("department_id")),
             "starts_at": clean(request.form.get("starts_at")),
             "visit_type": clean(request.form.get("visit_type")),
             "location": clean(request.form.get("location")),
@@ -319,12 +317,9 @@ def create_app(db_path=None):
 
         errors = []
         provider_id = parse_int(form["provider_id"])
-        department_id = parse_int(form["department_id"])
         starts_at = normalize_datetime(form["starts_at"])
         if provider_id is None or db.get_provider(provider_id) is None:
             errors.append("Choose a provider.")
-        if department_id is None or db.get_department(department_id) is None:
-            errors.append("Choose a department.")
         if not form["starts_at"]:
             errors.append("Date and time are required.")
         elif starts_at is None:
@@ -342,7 +337,6 @@ def create_app(db_path=None):
             db.create_appointment(
                 patient_id,
                 provider_id,
-                department_id,
                 starts_at,
                 form["visit_type"],
                 form["location"],

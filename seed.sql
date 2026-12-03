@@ -22,37 +22,37 @@ INSERT INTO patients (id, first_name, last_name, dob, email, phone) VALUES
 
 --past and upcoming appointments for sample patients
 INSERT INTO appointments (
-  id, patient_id, provider_id, department_id, starts_at, visit_type, location, reason, status, check_in_status, prep_notes
+  id, patient_id, provider_id, starts_at, visit_type, location, reason, status, check_in_status, prep_notes
 ) VALUES
   (
-    1, 1, 1, 1,
+    1, 1, 1,
     datetime('now', 'localtime', '-18 days', 'start of day', '+9 hours'),
     'office', 'Clinic Room 2', 'Annual visit', 'completed', 'complete', NULL
   ),
   (
-    2, 1, 1, 1,
+    2, 1, 1,
     datetime('now', 'localtime', '+12 days', 'start of day', '+10 hours', '+30 minutes'),
     'office', 'Clinic Room 2', 'Follow-up visit', 'scheduled', 'not_started',
     'Arrive 15 minutes early and bring your medication list.'
   ),
   (
-    3, 3, 2, 2,
+    3, 3, 2,
     datetime('now', 'localtime', '-30 days', 'start of day', '+14 hours'),
     'office', 'Heart Clinic Room 4', 'Cardiology follow-up', 'completed', 'complete', NULL
   ),
   (
-    4, 3, 4, 4,
+    4, 3, 4,
     datetime('now', 'localtime', '-10 days', 'start of day', '+11 hours'),
     'office', 'Therapy Room B', 'Physical therapy visit', 'completed', 'complete', NULL
   ),
   (
-    5, 3, 3, 3,
+    5, 3, 3,
     datetime('now', 'localtime', '+20 days', 'start of day', '+15 hours'),
     'telehealth', 'Video visit', 'Endocrinology follow-up', 'scheduled', 'not_required',
     'Join the video visit a few minutes before the start time.'
   ),
   (
-    6, 3, 2, 2,
+    6, 3, 2,
     datetime('now', 'localtime', '+40 days', 'start of day', '+13 hours', '+30 minutes'),
     'office', 'Heart Clinic Room 4', 'Cardiology follow-up', 'scheduled', 'not_started',
     'Bring the home blood pressure log.'
@@ -302,31 +302,31 @@ INSERT INTO patients (id, first_name, last_name, dob, email, phone) VALUES
   (5, 'Marcus', 'Webb', '1948-09-03', 'marcus.webb@example.com', '555-0238');
 
 INSERT INTO appointments (
-  id, patient_id, provider_id, department_id, starts_at, visit_type, location, reason, status, check_in_status, prep_notes
+  id, patient_id, provider_id, starts_at, visit_type, location, reason, status, check_in_status, prep_notes
 ) VALUES
   (
-    7, 4, 3, 3,
+    7, 4, 3,
     datetime('now', 'localtime', '-12 days', 'start of day', '+10 hours'),
     'office', 'Endocrinology Room 3', 'Thyroid follow-up', 'completed', 'complete', NULL
   ),
   (
-    8, 4, 5, 5,
+    8, 4, 5,
     datetime('now', 'localtime', '+6 days', 'start of day', '+8 hours'),
     'lab', 'Main lab', 'Lab draw', 'scheduled', 'available',
     'Bring your photo ID and arrive 10 minutes early.'
   ),
   (
-    9, 5, 1, 1,
+    9, 5, 1,
     datetime('now', 'localtime', '-25 days', 'start of day', '+9 hours'),
     'office', 'Clinic Room 1', 'Annual visit', 'completed', 'complete', NULL
   ),
   (
-    10, 5, 2, 2,
+    10, 5, 2,
     datetime('now', 'localtime', '-9 days', 'start of day', '+13 hours'),
     'office', 'Heart Clinic Room 2', 'Blood pressure check', 'completed', 'complete', NULL
   ),
   (
-    11, 5, 2, 2,
+    11, 5, 2,
     datetime('now', 'localtime', '+18 days', 'start of day', '+11 hours'),
     'office', 'Heart Clinic Room 2', 'Follow-up visit', 'scheduled', 'not_started',
     'Bring your home blood pressure log.'
@@ -503,15 +503,15 @@ INSERT INTO patients (id, first_name, last_name, dob, email, phone) VALUES
   (6, 'Graham', 'Abbott', '1979-06-24', 'graham.abbott@example.com', '555-0256');
 
 INSERT INTO appointments (
-  id, patient_id, provider_id, department_id, starts_at, visit_type, location, reason, status, check_in_status, prep_notes
+  id, patient_id, provider_id, starts_at, visit_type, location, reason, status, check_in_status, prep_notes
 ) VALUES
   (
-    12, 6, 1, 1,
+    12, 6, 1,
     datetime('now', 'localtime', '-14 days', 'start of day', '+9 hours'),
     'office', 'Clinic Room 3', 'Annual visit', 'completed', 'complete', NULL
   ),
   (
-    13, 6, 2, 2,
+    13, 6, 2,
     datetime('now', 'localtime', '+4 days', 'start of day', '+14 hours'),
     'office', 'Heart Clinic Room 1', 'Cardiology follow-up', 'scheduled', 'available',
     'Bring your medication list and home blood pressure log.'

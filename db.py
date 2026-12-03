@@ -138,7 +138,7 @@ def recent_visit(patient_id):
         FROM appointments a
         JOIN visit_summaries vs ON vs.appointment_id = a.id
         JOIN providers pr ON pr.id = a.provider_id
-        JOIN departments d ON d.id = a.department_id
+        JOIN departments d ON d.id = pr.department_id
         WHERE a.patient_id = ? AND a.status = 'completed'
         ORDER BY a.starts_at DESC
         LIMIT 1
@@ -164,7 +164,7 @@ def upcoming_appointment(patient_id):
           d.name AS department_name
         FROM appointments a
         JOIN providers pr ON pr.id = a.provider_id
-        JOIN departments d ON d.id = a.department_id
+        JOIN departments d ON d.id = pr.department_id
         WHERE a.patient_id = ?
           AND a.status = 'scheduled'
           AND a.starts_at > (SELECT datetime('now', 'localtime'))
@@ -274,16 +274,8 @@ def list_providers():
     )
 
 
-def list_departments():
-    return fetch_all("SELECT id, name FROM departments ORDER BY name")
-
-
 def get_provider(provider_id):
     return fetch_one("SELECT * FROM providers WHERE id = ?", (provider_id,))
-
-
-def get_department(department_id):
-    return fetch_one("SELECT * FROM departments WHERE id = ?", (department_id,))
 
 
 def visit_summary_for_patient(summary_id, patient_id):
@@ -308,7 +300,7 @@ def list_appointments(patient_id):
           d.name AS department_name
         FROM appointments a
         JOIN providers pr ON pr.id = a.provider_id
-        JOIN departments d ON d.id = a.department_id
+        JOIN departments d ON d.id = pr.department_id
         WHERE a.patient_id = ?
         ORDER BY
           CASE
@@ -325,21 +317,18 @@ def get_appointment(appointment_id):
     return fetch_one("SELECT * FROM appointments WHERE id = ?", (appointment_id,))
 
 
-def create_appointment(
-    patient_id, provider_id, department_id, starts_at, visit_type, location, reason, prep_notes
-):
+def create_appointment(patient_id, provider_id, starts_at, visit_type, location, reason, prep_notes):
     check_in = "not_required" if visit_type == "telehealth" else "not_started"
     return execute(
         """
         INSERT INTO appointments (
-          patient_id, provider_id, department_id, starts_at, visit_type, location,
+          patient_id, provider_id, starts_at, visit_type, location,
           reason, status, check_in_status, prep_notes
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, 'scheduled', ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, 'scheduled', ?, ?)
         """,
         (
             patient_id,
             provider_id,
-            department_id,
             starts_at,
             visit_type,
             location,

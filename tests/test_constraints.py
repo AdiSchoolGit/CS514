@@ -47,9 +47,9 @@ def test_foreign_key_is_enforced(app):
         conn.execute(
             """
             INSERT INTO appointments (
-              patient_id, provider_id, department_id, starts_at, visit_type, location,
+              patient_id, provider_id, starts_at, visit_type, location,
               reason, status, check_in_status
-            ) VALUES (999, 1, 1, '2026-12-01 09:00:00', 'office', 'Room 1', 'Visit', 'scheduled', 'not_started')
+            ) VALUES (999, 1, '2026-12-01 09:00:00', 'office', 'Room 1', 'Visit', 'scheduled', 'not_started')
             """
         )
     conn.close()
@@ -70,9 +70,9 @@ def test_invalid_status_fails(app):
         conn.execute(
             """
             INSERT INTO appointments (
-              patient_id, provider_id, department_id, starts_at, visit_type, location,
+              patient_id, provider_id, starts_at, visit_type, location,
               reason, status, check_in_status
-            ) VALUES (1, 1, 1, '2026-12-01 09:00:00', 'office', 'Room 1', 'Visit', 'pending', 'not_started')
+            ) VALUES (1, 1, '2026-12-01 09:00:00', 'office', 'Room 1', 'Visit', 'pending', 'not_started')
             """
         )
     conn.close()

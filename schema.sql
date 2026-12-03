@@ -32,7 +32,6 @@ CREATE TABLE appointments (
   id INTEGER PRIMARY KEY,
   patient_id INTEGER NOT NULL REFERENCES patients(id),
   provider_id INTEGER NOT NULL REFERENCES providers(id),
-  department_id INTEGER NOT NULL REFERENCES departments(id),
   starts_at TEXT NOT NULL,
   visit_type TEXT NOT NULL,
   location TEXT NOT NULL,

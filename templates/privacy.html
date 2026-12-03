@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Privacy and security · Care Overview{% endblock %}
+{% block content %}
+<div class="stack">
+  <header class="page-header">
+    <h1>Privacy and security</h1>
+  </header>
+  <section class="card">
+    <h2>The data is made up</h2>
+    <p>Every patient, provider, and record here is synthetic. Nothing comes from MyChart or any real health system. Please do not enter real health information.</p>
+  </section>
+  <section class="card">
+    <h2>What this prototype does</h2>
+    <ul>
+      <li>Asks you to sign in before showing any records.</li>
+      <li>Lets a signed-in patient open and change only their own records.</li>
+      <li>Stores salted password hashes, not passwords.</li>
+      <li>Uses parameterized SQL queries.</li>
+    </ul>
+  </section>
+  <section class="card">
+    <h2>What a real version would still need</h2>
+    <ul>
+      <li>HTTPS and an encrypted database.</li>
+      <li>Stronger sign-in, such as a second step, and limits on repeated attempts.</li>
+      <li>Form protection tokens and a log of who viewed or changed records.</li>
+      <li>HIPAA compliance, and live access to records through Epic's standard method instead of keeping copies.</li>
+    </ul>
+  </section>
+</div>
+{% endblock %}

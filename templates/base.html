@@ -44,6 +44,9 @@
           <a class="{% if request.endpoint == 'medications' %}current{% endif %}" href="{{ url_for('medications', patient_id=patient.id) }}">Medications</a>
         </li>
         {% endif %}
+        <li>
+          <a class="{% if request.endpoint == 'privacy' %}current{% endif %}" href="{{ url_for('privacy') }}">Privacy</a>
+        </li>
         {% if g.user %}
         <li>
           <form method="post" action="{{ url_for('logout') }}">

@@ -6,6 +6,7 @@ PLANNED_ROUTES = {
     "GET /login",
     "POST /login",
     "POST /logout",
+    "GET /privacy",
     "GET /dashboard/<patient_id>",
     "GET /appointments/<patient_id>",
     "POST /appointments",

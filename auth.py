@@ -5,7 +5,7 @@ from werkzeug.security import check_password_hash
 
 import db
 
-PUBLIC_ENDPOINTS = {"login", "static"}
+PUBLIC_ENDPOINTS = {"login", "privacy", "static"}
 
 RECORD_LOOKUPS = {
     "appointment_id": db.get_appointment,
@@ -67,3 +67,7 @@ def register(app):
         session.clear()
         flash("You are signed out.", "success")
         return redirect(url_for("login"))
+
+    @app.get("/privacy")
+    def privacy():
+        return render_template("privacy.html")

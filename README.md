@@ -98,3 +98,11 @@ The project demonstrates:
 ## Limitations
 
 This project uses fictional data and is intended for demonstration purposes only. Authentication is simulated, and the application does not provide medical advice, interpret test results, or connect to real patient records.
+
+## Signing in
+
+Each fictional patient has a demo account. The usernames are `maya`, `jordan`, `elena`, `priya`, `marcus`, and `graham`, and they all use the password `careoverview-demo`. A patient only sees their own records.
+
+If you already had a database from before, rebuild it with `python db.py --init` so the accounts exist.
+
+Set the `SECRET_KEY` environment variable to keep people signed in across restarts. Debug mode is off unless `FLASK_DEBUG=1`.

@@ -7,6 +7,7 @@ from datetime import datetime
 
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
 
+import auth
 import db
 
 #shown to users for database status values
@@ -243,6 +244,8 @@ def create_app(db_path=None):
 
     app = Flask(__name__)
     app.config["DB_PATH"] = path
+    app.config["LOGIN_REQUIRED"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
     #without SECRET_KEY set, a new random key is made at startup and everyone signs in again
     app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
@@ -257,6 +260,8 @@ def create_app(db_path=None):
     @app.teardown_appcontext
     def close_connection(exc):
         db.close(exc)
+
+    auth.register(app)
 
     @app.errorhandler(404)
     def not_found(error):

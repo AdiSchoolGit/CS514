@@ -3,6 +3,9 @@ from tests.helpers import connect
 PLANNED_ROUTES = {
     "GET /",
     "GET /patients",
+    "GET /login",
+    "POST /login",
+    "POST /logout",
     "GET /dashboard/<patient_id>",
     "GET /appointments/<patient_id>",
     "POST /appointments",

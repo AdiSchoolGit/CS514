@@ -636,3 +636,12 @@ INSERT INTO notifications (
     'A lipid panel result is ready to review.',
     'info', 'open', datetime('now', 'localtime', '-10 days')
   );
+
+--demo sign-ins for the fictional patients, all with the password careoverview-demo
+INSERT INTO users (id, username, password_hash, patient_id) VALUES
+  (1, 'maya', 'pbkdf2:sha256:1000000$ZJK1iKHVA1cE9pKz$f4b3838d016204a5f7067c5771a6c2b9072d15a3c6da286b1f2e8cb923664b3b', 1),
+  (2, 'jordan', 'pbkdf2:sha256:1000000$GUdR6Kg8YDvppRYf$b841a9eaf7b75e9cb4b2480fd676adf1c9cc0bcc687da030aa9b02be699945f4', 2),
+  (3, 'elena', 'pbkdf2:sha256:1000000$T9zE51Bch3s540yW$e86214a531e7cfc19063f32e30ccea644d75e4c3fa0de5f6e95156a1dad3bdef', 3),
+  (4, 'priya', 'pbkdf2:sha256:1000000$h37OBpZy3D4oxzVW$17e002dc4e173d4ad9fec53fc52065dd3e450ffc69f2ff97d6533d8bb088abb1', 4),
+  (5, 'marcus', 'pbkdf2:sha256:1000000$teB52TYP5KThqCJi$c239b850580476968d42a091435e218ea50311ac8ed4986d7f9b7f2adc1bb6dc', 5),
+  (6, 'graham', 'pbkdf2:sha256:1000000$PG1tppP8pBXagVX0$071c363aacfc13fab71e23c5caac7bea2d32aa5ac368636a4b3d50a9f7f1bd0f', 6);

@@ -111,6 +111,14 @@ def get_patient(patient_id):
     return with_age(row)
 
 
+def get_user(user_id):
+    return fetch_one("SELECT id, username, patient_id FROM users WHERE id = ?", (user_id,))
+
+
+def get_user_by_username(username):
+    return fetch_one("SELECT * FROM users WHERE username = ?", (username,))
+
+
 def care_overview(patient_id):
     return fetch_one(
         "SELECT * FROM care_overview_view WHERE patient_id = ?",

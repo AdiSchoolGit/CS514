@@ -1,6 +1,7 @@
 """Flask routes and helper functions for the care overview app"""
 
 import os
+import secrets
 import sqlite3
 from datetime import datetime
 
@@ -242,7 +243,8 @@ def create_app(db_path=None):
 
     app = Flask(__name__)
     app.config["DB_PATH"] = path
-    app.secret_key = "care-overview-dev"
+    #without SECRET_KEY set, a new random key is made at startup and everyone signs in again
+    app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
     app.template_filter("when")(format_when)
     app.template_filter("label")(label_text)
@@ -518,4 +520,4 @@ def create_app(db_path=None):
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

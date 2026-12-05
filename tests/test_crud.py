@@ -7,7 +7,6 @@ def test_create_and_cancel_appointment(client, app):
         data={
             "patient_id": "2",
             "provider_id": "1",
-            "department_id": "1",
             "starts_at": "2026-12-01T09:00",
             "visit_type": "office",
             "location": "Clinic Room 1",
@@ -49,7 +48,6 @@ def test_appointment_requires_reason(client):
         data={
             "patient_id": "1",
             "provider_id": "1",
-            "department_id": "1",
             "starts_at": "2026-12-01T09:00",
             "visit_type": "office",
             "location": "Clinic Room 1",

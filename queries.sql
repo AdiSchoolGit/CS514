@@ -16,7 +16,7 @@ SELECT
 FROM appointments a
 JOIN visit_summaries vs ON vs.appointment_id = a.id
 JOIN providers pr ON pr.id = a.provider_id
-JOIN departments d ON d.id = a.department_id
+JOIN departments d ON d.id = pr.department_id
 WHERE a.patient_id = ?
   AND a.status = 'completed'
 ORDER BY a.starts_at DESC
@@ -36,7 +36,7 @@ SELECT
   d.name AS department_name
 FROM appointments a
 JOIN providers pr ON pr.id = a.provider_id
-JOIN departments d ON d.id = a.department_id
+JOIN departments d ON d.id = pr.department_id
 WHERE a.patient_id = ?
   AND a.status = 'scheduled'
   AND a.starts_at > (SELECT datetime('now', 'localtime'))

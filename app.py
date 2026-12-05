@@ -1,11 +1,13 @@
 """Flask routes and helper functions for the care overview app"""
 
 import os
+import secrets
 import sqlite3
 from datetime import datetime
 
 from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
 
+import auth
 import db
 
 #shown to users for database status values
@@ -214,7 +216,6 @@ def show_appointments(patient, errors=None, form=None, status_code=200):
             patient=patient,
             appointments=db.list_appointments(patient["id"]),
             providers=db.list_providers(),
-            departments=db.list_departments(),
             errors=errors or [],
             form=form or {},
         ),
@@ -243,7 +244,10 @@ def create_app(db_path=None):
 
     app = Flask(__name__)
     app.config["DB_PATH"] = path
-    app.secret_key = "care-overview-dev"
+    app.config["LOGIN_REQUIRED"] = True
+    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+    #without SECRET_KEY set, a new random key is made at startup and everyone signs in again
+    app.secret_key = os.environ.get("SECRET_KEY") or secrets.token_hex(32)
 
     app.template_filter("when")(format_when)
     app.template_filter("label")(label_text)
@@ -256,6 +260,8 @@ def create_app(db_path=None):
     @app.teardown_appcontext
     def close_connection(exc):
         db.close(exc)
+
+    auth.register(app)
 
     @app.errorhandler(404)
     def not_found(error):
@@ -305,7 +311,6 @@ def create_app(db_path=None):
         form = {
             "patient_id": clean(request.form.get("patient_id")),
             "provider_id": clean(request.form.get("provider_id")),
-            "department_id": clean(request.form.get("department_id")),
             "starts_at": clean(request.form.get("starts_at")),
             "visit_type": clean(request.form.get("visit_type")),
             "location": clean(request.form.get("location")),
@@ -319,12 +324,9 @@ def create_app(db_path=None):
 
         errors = []
         provider_id = parse_int(form["provider_id"])
-        department_id = parse_int(form["department_id"])
         starts_at = normalize_datetime(form["starts_at"])
         if provider_id is None or db.get_provider(provider_id) is None:
             errors.append("Choose a provider.")
-        if department_id is None or db.get_department(department_id) is None:
-            errors.append("Choose a department.")
         if not form["starts_at"]:
             errors.append("Date and time are required.")
         elif starts_at is None:
@@ -342,7 +344,6 @@ def create_app(db_path=None):
             db.create_appointment(
                 patient_id,
                 provider_id,
-                department_id,
                 starts_at,
                 form["visit_type"],
                 form["location"],
@@ -524,4 +525,4 @@ def create_app(db_path=None):
 app = create_app()
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

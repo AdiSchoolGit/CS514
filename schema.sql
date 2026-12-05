@@ -13,6 +13,13 @@ CREATE TABLE patients (
   created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
 
+CREATE TABLE users (
+  id INTEGER PRIMARY KEY,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  patient_id INTEGER NOT NULL REFERENCES patients(id)
+);
+
 CREATE TABLE departments (
   id INTEGER PRIMARY KEY,
   name TEXT NOT NULL UNIQUE,
@@ -32,7 +39,6 @@ CREATE TABLE appointments (
   id INTEGER PRIMARY KEY,
   patient_id INTEGER NOT NULL REFERENCES patients(id),
   provider_id INTEGER NOT NULL REFERENCES providers(id),
-  department_id INTEGER NOT NULL REFERENCES departments(id),
   starts_at TEXT NOT NULL,
   visit_type TEXT NOT NULL,
   location TEXT NOT NULL,

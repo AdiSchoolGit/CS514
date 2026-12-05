@@ -55,17 +55,6 @@
       </select>
     </div>
     <div class="field">
-      <label for="department_id">Department</label>
-      <select id="department_id" name="department_id" required>
-        <option value="">Select a department</option>
-        {% for department in departments %}
-        <option value="{{ department.id }}" {% if form.department_id|string == department.id|string %}selected{% endif %}>
-          {{ department.name }}
-        </option>
-        {% endfor %}
-      </select>
-    </div>
-    <div class="field">
       <label for="starts_at">Date and time</label>
       <input id="starts_at" name="starts_at" type="datetime-local" value="{{ form.starts_at }}" required>
     </div>

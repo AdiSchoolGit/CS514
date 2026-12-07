@@ -12,6 +12,7 @@ RECORD_LOOKUPS = {
     "task_id": db.get_task,
     "message_id": db.get_message,
     "result_id": db.get_result,
+    "reminder_id": db.get_reminder,
 }
 
 

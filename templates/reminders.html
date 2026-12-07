@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Reminders · {{ patient.name }}{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Yearly reminders</h1>
+  <p class="meta">{{ patient.name }} · Vaccines and prescription refills that come around every year</p>
+</header>
+
+{% if reminders %}
+<ul class="records">
+  {% for item in reminders %}
+  <li class="record">
+    <details class="item">
+      <summary>
+        <span class="record-title">{{ item.title }}</span>
+        {% if item.status == 'paused' %}<span class="badge badge-paused">Paused</span>
+        {% elif item.is_overdue %}<span class="badge badge-overdue">Overdue</span>
+        {% elif item.is_due_soon %}<span class="badge badge-due_soon">Due soon</span>
+        {% else %}<span class="badge badge-active">{{ item.kind|label }}</span>{% endif %}
+        <span class="meta">Due {{ item.next_due_at|when }} · Every year</span>
+      </summary>
+      <p class="meta">{{ item.kind|label }}{% if item.medication_name %} · {{ item.medication_name }}{% if item.medication_dosage %} {{ item.medication_dosage }}{% endif %}{% endif %}{% if item.last_done_at %} · Last done {{ item.last_done_at|when }}{% else %} · Not done yet{% endif %}</p>
+      {% if item.details %}<p>{{ item.details }}</p>{% endif %}
+    </details>
+    <div class="row-actions">
+      {% if item.status == 'active' %}
+      <form method="post" action="{{ url_for('complete_reminder', reminder_id=item.id) }}">
+        <button class="button" type="submit">Mark done for this year</button>
+      </form>
+      <form method="post" action="{{ url_for('pause_reminder', reminder_id=item.id) }}">
+        <button type="submit">Pause</button>
+      </form>
+      {% else %}
+      <form method="post" action="{{ url_for('resume_reminder', reminder_id=item.id) }}">
+        <button type="submit">Turn back on</button>
+      </form>
+      {% endif %}
+      <form method="post" action="{{ url_for('delete_reminder', reminder_id=item.id) }}">
+        <button class="button button-danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No yearly reminders yet.</p>
+{% endif %}
+
+<details class="card add-form" {% if errors %}open{% endif %}>
+  <summary><h2 id="add-reminder">+ Add yearly reminder</h2></summary>
+  {% if errors %}
+  <ul class="form-errors" role="alert">
+    {% for message in errors %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{{ url_for('create_reminder') }}">
+    <input type="hidden" name="patient_id" value="{{ patient.id }}">
+    <div class="field">
+      <label for="kind">Reminder type</label>
+      <select id="kind" name="kind" required>
+        <option value="vaccine" {% if not form.kind or form.kind == 'vaccine' %}selected{% endif %}>Vaccine</option>
+        <option value="medication_refill" {% if form.kind == 'medication_refill' %}selected{% endif %}>Medication refill</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="title">Name</label>
+      <input id="title" name="title" type="text" value="{{ form.title }}" maxlength="120" placeholder="Flu shot">
+      <p class="meta">Leave blank for a refill to use the medication's name.</p>
+    </div>
+    <div class="field">
+      <label for="medication_id">Medication (refill reminders only)</label>
+      <select id="medication_id" name="medication_id">
+        <option value="">Select a medication</option>
+        {% for med in medications %}
+        <option value="{{ med.id }}" {% if form.medication_id|string == med.id|string %}selected{% endif %}>
+          {{ med.name }}{% if med.dosage %} · {{ med.dosage }}{% endif %}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="next_due_at">Next due</label>
+      <input id="next_due_at" name="next_due_at" type="date" value="{{ form.next_due_at }}" required>
+    </div>
+    <div class="field">
+      <label for="details">Notes</label>
+      <textarea id="details" name="details" maxlength="400">{{ form.details }}</textarea>
+    </div>
+    <button class="button" type="submit">Add reminder</button>
+  </form>
+</details>
+{% endblock %}

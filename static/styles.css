@@ -516,6 +516,7 @@ details.add-form[open] > summary h2 {
 
 .badge-normal,
 .badge-paused,
+.badge-due_soon,
 .badge-refill_due {
   background: var(--butter);
   color: var(--butter-ink);

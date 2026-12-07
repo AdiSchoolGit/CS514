@@ -47,6 +47,8 @@ LABELS = {
     "general": "General",
     "result_follow_up": "Result follow-up",
     "imaging": "Imaging",
+    "vaccine": "Vaccine",
+    "medication_refill": "Medication refill",
 }
 
 KNOWN_MISSING = {
@@ -55,6 +57,7 @@ KNOWN_MISSING = {
     "Task not found.",
     "Message not found.",
     "Result not found.",
+    "Reminder not found.",
 }
 
 #small helpers for cleaning and checking form input
@@ -230,6 +233,19 @@ def show_tasks(patient, errors=None, form=None, status_code=200):
             patient=patient,
             tasks=db.list_tasks(patient["id"]),
             summaries=db.list_visit_summaries(patient["id"]),
+            errors=errors or [],
+            form=form or {},
+        ),
+        status_code,
+    )
+
+def show_reminders(patient, errors=None, form=None, status_code=200):
+    return (
+        render_template(
+            "reminders.html",
+            patient=patient,
+            reminders=db.list_reminders(patient["id"]),
+            medications=[m for m in db.list_medications(patient["id"]) if m["status"] != "stopped"],
             errors=errors or [],
             form=form or {},
         ),
@@ -504,6 +520,101 @@ def create_app(db_path=None):
             patient=patient,
             medications=db.list_medications(patient_id),
         )
+
+    #yearly reminders for vaccines and medication refills
+    @app.get("/reminders/<int:patient_id>")
+    def reminders(patient_id):
+        patient = require_patient(patient_id)
+        return show_reminders(patient)
+
+    @app.post("/reminders")
+    def create_reminder():
+        form = {
+            "patient_id": clean(request.form.get("patient_id")),
+            "kind": clean(request.form.get("kind")),
+            "title": clean(request.form.get("title")),
+            "details": clean(request.form.get("details")),
+            "next_due_at": clean(request.form.get("next_due_at")),
+            "medication_id": clean(request.form.get("medication_id")),
+        }
+        patient_id = parse_int(form["patient_id"])
+        if patient_id is None:
+            abort(404, description="Patient not found.")
+        patient = require_patient(patient_id)
+
+        errors = []
+        medication = None
+        next_due_at = normalize_date(form["next_due_at"])
+        if form["kind"] not in ("vaccine", "medication_refill"):
+            errors.append("Choose a reminder type.")
+        if form["kind"] == "medication_refill":
+            medication_id = parse_int(form["medication_id"])
+            if medication_id is not None:
+                medication = db.medication_for_patient(medication_id, patient_id)
+            if medication is None:
+                errors.append("Choose one of your medications.")
+        if form["kind"] == "vaccine" and not form["title"]:
+            errors.append("Vaccine name is required.")
+        if not form["next_due_at"]:
+            errors.append("Due date is required.")
+        elif next_due_at is None:
+            errors.append("Enter a valid due date.")
+        if errors:
+            return show_reminders(patient, errors, form, 400)
+
+        title = form["title"]
+        if medication is not None and not title:
+            title = f"Renew {medication['name']} prescription"
+        try:
+            db.create_reminder(
+                patient_id,
+                form["kind"],
+                title,
+                form["details"] or None,
+                next_due_at,
+                medication["id"] if medication else None,
+            )
+        except sqlite3.IntegrityError:
+            errors.append("That reminder could not be saved.")
+            return show_reminders(patient, errors, form, 400)
+
+        flash("Yearly reminder added.", "success")
+        return redirect(url_for("reminders", patient_id=patient_id))
+
+    @app.post("/reminders/<int:reminder_id>/done")
+    def complete_reminder(reminder_id):
+        reminder, outcome = db.complete_reminder(reminder_id)
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        if outcome == "paused":
+            flash("Resume this reminder before marking it done.", "error")
+        else:
+            flash(f"Marked done. Next due {format_when(reminder['next_due_at'])}.", "success")
+        return back_to(url_for("reminders", patient_id=reminder["patient_id"]))
+
+    @app.post("/reminders/<int:reminder_id>/pause")
+    def pause_reminder(reminder_id):
+        reminder = db.set_reminder_status(reminder_id, "paused")
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        flash("Reminder paused.", "success")
+        return redirect(url_for("reminders", patient_id=reminder["patient_id"]))
+
+    @app.post("/reminders/<int:reminder_id>/resume")
+    def resume_reminder(reminder_id):
+        reminder = db.set_reminder_status(reminder_id, "active")
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        flash("Reminder turned back on.", "success")
+        return redirect(url_for("reminders", patient_id=reminder["patient_id"]))
+
+    @app.post("/reminders/<int:reminder_id>/delete")
+    def delete_reminder(reminder_id):
+        reminder = db.delete_reminder(reminder_id)
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        flash("Reminder deleted.", "success")
+        return redirect(url_for("reminders", patient_id=reminder["patient_id"]))
 
     #JSON endpoint used to return dashboard data
     @app.get("/api/care-overview/<int:patient_id>")

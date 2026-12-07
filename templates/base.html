@@ -43,6 +43,9 @@
         <li>
           <a class="{% if request.endpoint == 'medications' %}current{% endif %}" href="{{ url_for('medications', patient_id=patient.id) }}">Medications</a>
         </li>
+        <li>
+          <a class="{% if request.endpoint in ['reminders', 'create_reminder'] %}current{% endif %}" href="{{ url_for('reminders', patient_id=patient.id) }}">Reminders</a>
+        </li>
         {% endif %}
         <li>
           <a class="{% if request.endpoint == 'privacy' %}current{% endif %}" href="{{ url_for('privacy') }}">Privacy</a>

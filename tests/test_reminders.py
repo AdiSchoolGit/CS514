@@ -24,8 +24,8 @@ def test_reminders_page_empty_state(client):
 
 def test_dashboard_shows_due_reminder_tile(client):
     html = client.get("/dashboard/3").get_data(as_text=True)
-    assert "Yearly reminders due" in html
-    assert "Yearly reminders due" not in client.get("/dashboard/2").get_data(as_text=True)
+    assert "Reminders due" in html
+    assert "Reminders due" not in client.get("/dashboard/2").get_data(as_text=True)
 
 
 def test_add_vaccine_reminder(client, app):

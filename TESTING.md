@@ -21,7 +21,7 @@ Run the test suite:
 python -m pytest
 ```
 
-The current test suite contains 67 tests.
+The current test suite contains 122 tests.
 
 ## What Is Tested
 
@@ -38,6 +38,9 @@ The automated tests cover:
 - Empty states and unknown record IDs
 - Query ordering and filtering
 - Transaction rollback behavior
+- Yearly reminders: constraints, due date rollover, adding, pausing, and deleting
+- Calendar files: event times, yearly repeats, reminder alerts, text escaping, and line folding
+- Patients cannot read, download, or change another patient's reminders or calendar files
 
 ## Manual UI Checks
 

@@ -19,6 +19,7 @@ The dashboard includes:
 - Messages
 - Test results
 - Medications
+- Yearly reminders due soon
 - Referrals and notifications
 
 The most important information appears near the top of the page so users can quickly see what needs attention.
@@ -38,7 +39,7 @@ The design avoids unnecessary decoration so the records remain the focus.
 
 ## Interaction
 
-Users can select a patient, open different sections, and update certain records. After an update, the dashboard refreshes so the counts and statuses reflect the current database information.
+Users can select a patient, open different sections, and update certain records. Appointments and yearly reminders have an Add to calendar button that downloads a calendar file, and appointments let the user pick when the calendar should remind them. After an update, the dashboard refreshes so the counts and statuses reflect the current database information.
 
 ## Accessibility and Scope
 

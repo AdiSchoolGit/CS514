@@ -38,7 +38,7 @@
     ('Read messages', overview.unread_message_count, url_for('messages', patient_id=patient.id), 'pink'),
     ('Review results', overview.new_result_count, url_for('results', patient_id=patient.id), 'lavender'),
     ('Check refills', overview.refill_due_count, url_for('medications', patient_id=patient.id), 'butter'),
-    ('Yearly reminders due', overview.due_reminder_count, url_for('reminders', patient_id=patient.id), 'peach'),
+    ('Reminders due', overview.due_reminder_count, url_for('reminders', patient_id=patient.id), 'peach'),
   ] | selectattr(1) | list %}
   {% if tiles %}
   <dl class="counts">

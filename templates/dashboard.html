@@ -38,6 +38,7 @@
     ('Read messages', overview.unread_message_count, url_for('messages', patient_id=patient.id), 'pink'),
     ('Review results', overview.new_result_count, url_for('results', patient_id=patient.id), 'lavender'),
     ('Check refills', overview.refill_due_count, url_for('medications', patient_id=patient.id), 'butter'),
+    ('Reminders due', overview.due_reminder_count, url_for('reminders', patient_id=patient.id), 'peach'),
   ] | selectattr(1) | list %}
   {% if tiles %}
   <dl class="counts">
@@ -102,7 +103,7 @@
         {% if upcoming.prep_notes %}<div><dt>Preparation</dt><dd>{{ upcoming.prep_notes }}</dd></div>{% endif %}
       </dl>
     </details>
-    <p class="card-link"><a href="{{ url_for('appointments', patient_id=patient.id) }}">See all appointments</a></p>
+    <p class="card-link"><a href="{{ url_for('appointment_calendar', appointment_id=upcoming.id) }}">Add to calendar (reminder 1 day before)</a> · <a href="{{ url_for('appointments', patient_id=patient.id) }}">See all appointments</a></p>
     {% else %}
     <p class="empty">No upcoming appointment.</p>
     <p class="card-link"><a href="{{ url_for('appointments', patient_id=patient.id) }}">Add an appointment</a></p>

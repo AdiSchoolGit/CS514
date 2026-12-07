@@ -12,6 +12,9 @@ The project uses fictional patients, providers, and medical records. It does not
 - View messages and mark them as read
 - View test results and mark them as reviewed
 - View current medications
+- Yearly reminders for vaccines and medication refills, with mark done, pause, and delete
+- Add to Calendar: download an appointment or yearly reminder as a calendar file (.ics)
+- Appointment reminders: choose an alert (1 hour, 1 day, 1 day and 1 hour, or 1 week before) for the calendar file
 - Add and cancel appointments
 - Add, complete, and delete tasks
 - Update dashboard counts after changes
@@ -57,7 +60,7 @@ Open the application at:
 http://127.0.0.1:5000
 ```
 
-The database uses sample data for three fictional patients. Running `python db.py --init` again resets the database to the original sample data.
+The database uses sample data for six fictional patients. Running `python db.py --init` again resets the database to the original sample data.
 
 ## Run the Tests
 
@@ -65,12 +68,13 @@ The database uses sample data for three fictional patients. Running `python db.p
 python -m pytest
 ```
 
-The current test suite contains 67 tests. The tests check database constraints, queries, CRUD operations, dashboard counts, and transaction behavior.
+The current test suite contains 122 tests. The tests check database constraints, queries, CRUD operations, dashboard counts, yearly reminders, calendar files, and transaction behavior.
 
 ## Project Structure
 
 - `app.py` contains the Flask routes and application logic.
 - `db.py` contains the database connection and helper functions.
+- `calendar_ics.py` builds the calendar (.ics) files for appointments and yearly reminders.
 - `schema.sql` creates the tables, relationships, constraints, indexes, and dashboard view.
 - `seed.sql` inserts fictional patients and sample records.
 - `queries.sql` contains example SQL queries.
@@ -97,7 +101,7 @@ The project demonstrates:
 
 ## Limitations
 
-This project uses fictional data and is intended for demonstration purposes only. Authentication is simulated, and the application does not provide medical advice, interpret test results, or connect to real patient records.
+This project uses fictional data and is intended for demonstration purposes only. Sign-in uses demo accounts with a shared password, and the application does not provide medical advice, interpret test results, or connect to real patient records.
 
 ## Signing in
 
@@ -106,3 +110,15 @@ Each fictional patient has a demo account. The usernames are `maya`, `jordan`, `
 If you already had a database from before, rebuild it with `python db.py --init` so the accounts exist.
 
 Set the `SECRET_KEY` environment variable to keep people signed in across restarts. Debug mode is off unless `FLASK_DEBUG=1`.
+
+## Yearly Reminders and Calendar Files
+
+The Reminders page keeps vaccines (such as a yearly flu shot) and prescription renewals that come around every year. Marking a reminder done records today's date and moves the next due date forward one year. If it was done late, the next one is due one year from today. Reminders due within 30 days are counted on the dashboard.
+
+Calendar files work with Apple Calendar, Google Calendar, and Outlook. Opening the downloaded `.ics` file adds the event:
+
+- Each scheduled appointment has an **Add to calendar** button with a reminder choice. The default is 1 day before.
+- **Download .ics** on the Appointments page adds every upcoming appointment at once.
+- Yearly reminders download as all-day events that repeat every year, with an alert one week before.
+
+Appointment times have no time zone, so the calendar app shows them in the user's local time. Each event lasts 30 minutes because the database stores only a start time.

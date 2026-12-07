@@ -54,4 +54,6 @@
 {% else %}
 <p class="empty">No medications on file.</p>
 {% endif %}
+
+<p class="card-link"><a href="{{ url_for('reminders', patient_id=patient.id) }}">Set a yearly refill reminder</a></p>
 {% endblock %}

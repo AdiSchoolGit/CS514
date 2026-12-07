@@ -5,9 +5,10 @@ import secrets
 import sqlite3
 from datetime import datetime
 
-from flask import Flask, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, flash, jsonify, redirect, render_template, request, url_for
 
 import auth
+import calendar_ics
 import db
 
 #shown to users for database status values
@@ -47,6 +48,8 @@ LABELS = {
     "general": "General",
     "result_follow_up": "Result follow-up",
     "imaging": "Imaging",
+    "vaccine": "Vaccine",
+    "medication_refill": "Medication refill",
 }
 
 KNOWN_MISSING = {
@@ -55,6 +58,7 @@ KNOWN_MISSING = {
     "Task not found.",
     "Message not found.",
     "Result not found.",
+    "Reminder not found.",
 }
 
 #small helpers for cleaning and checking form input
@@ -216,6 +220,8 @@ def show_appointments(patient, errors=None, form=None, status_code=200):
             patient=patient,
             appointments=db.list_appointments(patient["id"]),
             providers=db.list_providers(),
+            reminder_choices=calendar_ics.REMINDER_CHOICES,
+            default_reminder=calendar_ics.DEFAULT_REMINDER,
             errors=errors or [],
             form=form or {},
         ),
@@ -234,6 +240,28 @@ def show_tasks(patient, errors=None, form=None, status_code=200):
             form=form or {},
         ),
         status_code,
+    )
+
+def show_reminders(patient, errors=None, form=None, status_code=200):
+    return (
+        render_template(
+            "reminders.html",
+            patient=patient,
+            reminders=db.list_reminders(patient["id"]),
+            medications=[m for m in db.list_medications(patient["id"]) if m["status"] != "stopped"],
+            errors=errors or [],
+            form=form or {},
+        ),
+        status_code,
+    )
+
+#send a calendar file the browser downloads and the calendar app can open
+def calendar_download(events, filename, name):
+    body = calendar_ics.build_calendar(events, name)
+    return Response(
+        body,
+        mimetype="text/calendar",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 #build the Flask app and register routes and filters  
@@ -504,6 +532,151 @@ def create_app(db_path=None):
             patient=patient,
             medications=db.list_medications(patient_id),
         )
+
+    #yearly reminders for vaccines and medication refills
+    @app.get("/reminders/<int:patient_id>")
+    def reminders(patient_id):
+        patient = require_patient(patient_id)
+        return show_reminders(patient)
+
+    @app.post("/reminders")
+    def create_reminder():
+        form = {
+            "patient_id": clean(request.form.get("patient_id")),
+            "kind": clean(request.form.get("kind")),
+            "title": clean(request.form.get("title")),
+            "details": clean(request.form.get("details")),
+            "next_due_at": clean(request.form.get("next_due_at")),
+            "medication_id": clean(request.form.get("medication_id")),
+        }
+        patient_id = parse_int(form["patient_id"])
+        if patient_id is None:
+            abort(404, description="Patient not found.")
+        patient = require_patient(patient_id)
+
+        errors = []
+        medication = None
+        next_due_at = normalize_date(form["next_due_at"])
+        if form["kind"] not in ("vaccine", "medication_refill"):
+            errors.append("Choose a reminder type.")
+        if form["kind"] == "medication_refill":
+            medication_id = parse_int(form["medication_id"])
+            if medication_id is not None:
+                medication = db.medication_for_patient(medication_id, patient_id)
+            if medication is None:
+                errors.append("Choose one of your medications.")
+        if form["kind"] == "vaccine" and not form["title"]:
+            errors.append("Vaccine name is required.")
+        if not form["next_due_at"]:
+            errors.append("Due date is required.")
+        elif next_due_at is None:
+            errors.append("Enter a valid due date.")
+        if errors:
+            return show_reminders(patient, errors, form, 400)
+
+        title = form["title"]
+        if medication is not None and not title:
+            title = f"Renew {medication['name']} prescription"
+        try:
+            db.create_reminder(
+                patient_id,
+                form["kind"],
+                title,
+                form["details"] or None,
+                next_due_at,
+                medication["id"] if medication else None,
+            )
+        except sqlite3.IntegrityError:
+            errors.append("That reminder could not be saved.")
+            return show_reminders(patient, errors, form, 400)
+
+        flash("Yearly reminder added.", "success")
+        return redirect(url_for("reminders", patient_id=patient_id))
+
+    @app.post("/reminders/<int:reminder_id>/done")
+    def complete_reminder(reminder_id):
+        reminder, outcome = db.complete_reminder(reminder_id)
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        if outcome == "paused":
+            flash("Resume this reminder before marking it done.", "error")
+        else:
+            flash(f"Marked done. Next due {format_when(reminder['next_due_at'])}.", "success")
+        return back_to(url_for("reminders", patient_id=reminder["patient_id"]))
+
+    @app.post("/reminders/<int:reminder_id>/pause")
+    def pause_reminder(reminder_id):
+        reminder = db.set_reminder_status(reminder_id, "paused")
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        flash("Reminder paused.", "success")
+        return redirect(url_for("reminders", patient_id=reminder["patient_id"]))
+
+    @app.post("/reminders/<int:reminder_id>/resume")
+    def resume_reminder(reminder_id):
+        reminder = db.set_reminder_status(reminder_id, "active")
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        flash("Reminder turned back on.", "success")
+        return redirect(url_for("reminders", patient_id=reminder["patient_id"]))
+
+    @app.post("/reminders/<int:reminder_id>/delete")
+    def delete_reminder(reminder_id):
+        reminder = db.delete_reminder(reminder_id)
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        flash("Reminder deleted.", "success")
+        return redirect(url_for("reminders", patient_id=reminder["patient_id"]))
+
+    #"Add to Calendar" downloads (.ics files)
+    @app.get("/appointments/<int:appointment_id>/calendar.ics")
+    def appointment_calendar(appointment_id):
+        appointment = db.appointment_detail(appointment_id)
+        if appointment is None:
+            abort(404, description="Appointment not found.")
+        if appointment["status"] != "scheduled":
+            flash("Only scheduled appointments can be added to a calendar.", "error")
+            return redirect(url_for("appointments", patient_id=appointment["patient_id"]))
+        alerts = calendar_ics.parse_reminder(request.args.get("remind"))
+        if alerts is None:
+            flash("Choose a reminder from the list.", "error")
+            return redirect(url_for("appointments", patient_id=appointment["patient_id"]))
+        return calendar_download(
+            [calendar_ics.appointment_event(appointment, alerts)],
+            f"appointment-{appointment_id}.ics",
+            "Care Overview appointment",
+        )
+
+    @app.get("/calendar/<int:patient_id>/appointments.ics")
+    def appointments_calendar(patient_id):
+        require_patient(patient_id)
+        alerts = calendar_ics.parse_reminder(request.args.get("remind"))
+        if alerts is None:
+            flash("Choose a reminder from the list.", "error")
+            return redirect(url_for("appointments", patient_id=patient_id))
+        events = [calendar_ics.appointment_event(a, alerts) for a in db.upcoming_appointments(patient_id)]
+        return calendar_download(events, "care-overview-appointments.ics", "Care Overview appointments")
+
+    @app.get("/reminders/<int:reminder_id>/calendar.ics")
+    def reminder_calendar(reminder_id):
+        reminder = db.reminder_detail(reminder_id)
+        if reminder is None:
+            abort(404, description="Reminder not found.")
+        return calendar_download(
+            [calendar_ics.reminder_event(reminder)],
+            f"reminder-{reminder_id}.ics",
+            "Care Overview reminder",
+        )
+
+    @app.get("/calendar/<int:patient_id>/reminders.ics")
+    def reminders_calendar(patient_id):
+        require_patient(patient_id)
+        events = [
+            calendar_ics.reminder_event(r)
+            for r in db.list_reminders(patient_id)
+            if r["status"] == "active"
+        ]
+        return calendar_download(events, "care-overview-yearly-reminders.ics", "Care Overview yearly reminders")
 
     #JSON endpoint used to return dashboard data
     @app.get("/api/care-overview/<int:patient_id>")

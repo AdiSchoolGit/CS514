@@ -20,6 +20,16 @@ PLANNED_ROUTES = {
     "GET /results/<patient_id>",
     "POST /results/<result_id>/review",
     "GET /medications/<patient_id>",
+    "GET /reminders/<patient_id>",
+    "POST /reminders",
+    "POST /reminders/<reminder_id>/done",
+    "POST /reminders/<reminder_id>/pause",
+    "POST /reminders/<reminder_id>/resume",
+    "POST /reminders/<reminder_id>/delete",
+    "GET /appointments/<appointment_id>/calendar.ics",
+    "GET /calendar/<patient_id>/appointments.ics",
+    "GET /reminders/<reminder_id>/calendar.ics",
+    "GET /calendar/<patient_id>/reminders.ics",
     "GET /api/care-overview/<patient_id>",
 }
 
@@ -31,6 +41,7 @@ def normalize(rule):
         "<int:task_id>": "<task_id>",
         "<int:message_id>": "<message_id>",
         "<int:result_id>": "<result_id>",
+        "<int:reminder_id>": "<reminder_id>",
     }
     for src, dest in replacements.items():
         rule = rule.replace(src, dest)

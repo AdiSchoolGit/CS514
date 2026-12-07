@@ -97,3 +97,40 @@ INSERT INTO follow_up_tasks (
 ) VALUES (
   ?, ?, ?, 'result_follow_up', date('now', 'localtime', '+7 days'), 'open', 'normal'
 );
+
+-- list patient's yearly reminders. overdue and due-soon flags are worked out in the query
+SELECT
+  yr.*,
+  m.name AS medication_name,
+  CASE
+    WHEN yr.status = 'active' AND date(yr.next_due_at) < date('now', 'localtime') THEN 1
+    ELSE 0
+  END AS is_overdue,
+  CASE
+    WHEN yr.status = 'active' AND date(yr.next_due_at) <= date('now', 'localtime', '+30 days') THEN 1
+    ELSE 0
+  END AS is_due_soon
+FROM yearly_reminders yr
+LEFT JOIN medications m ON m.id = yr.medication_id
+WHERE yr.patient_id = ?
+ORDER BY CASE yr.status WHEN 'active' THEN 0 ELSE 1 END, yr.next_due_at;
+
+-- mark a yearly reminder done. the next due date moves forward one year,
+-- or to one year from today if the reminder was overdue
+UPDATE yearly_reminders
+SET last_done_at = date('now', 'localtime'),
+    next_due_at = CASE
+      WHEN date(next_due_at) < date('now', 'localtime') THEN date('now', 'localtime', '+1 year')
+      ELSE date(next_due_at, '+1 year')
+    END
+WHERE id = ? AND status = 'active';
+
+-- upcoming scheduled appointments used for the calendar download
+SELECT a.*, pr.full_name AS provider_name, pr.role AS provider_role, d.name AS department_name
+FROM appointments a
+JOIN providers pr ON pr.id = a.provider_id
+JOIN departments d ON d.id = pr.department_id
+WHERE a.patient_id = ?
+  AND a.status = 'scheduled'
+  AND a.starts_at > datetime('now', 'localtime')
+ORDER BY a.starts_at;

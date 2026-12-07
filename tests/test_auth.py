@@ -19,7 +19,7 @@ def test_every_private_page_requires_sign_in(app, visitor):
         if rule.endpoint in ("login", "privacy", "static"):
             continue
         path = rule.rule
-        for name in ("patient_id", "appointment_id", "task_id", "message_id", "result_id"):
+        for name in ("patient_id", "appointment_id", "task_id", "message_id", "result_id", "reminder_id"):
             path = path.replace(f"<int:{name}>", "1")
         method = "GET" if "GET" in rule.methods else "POST"
         response = visitor.open(path, method=method)
@@ -45,7 +45,7 @@ def test_wrong_details_are_refused(visitor, username, password):
 
 @pytest.mark.parametrize("path", [
     "/dashboard/3", "/appointments/3", "/tasks/3", "/messages/3",
-    "/results/3", "/medications/3", "/api/care-overview/3",
+    "/results/3", "/medications/3", "/reminders/3", "/api/care-overview/3",
 ])
 def test_cannot_read_another_patient(visitor, path):
     sign_in(visitor)
@@ -54,7 +54,10 @@ def test_cannot_read_another_patient(visitor, path):
 
 def test_cannot_change_another_patients_records(app, visitor):
     sign_in(visitor)
-    for path in ("/tasks/5/complete", "/tasks/5/delete", "/messages/3/read", "/results/3/review", "/appointments/5/cancel"):
+    for path in (
+        "/tasks/5/complete", "/tasks/5/delete", "/messages/3/read", "/results/3/review", "/appointments/5/cancel",
+        "/reminders/3/done", "/reminders/3/pause", "/reminders/3/resume", "/reminders/3/delete",
+    ):
         assert visitor.post(path).status_code == 404, path
     forged = visitor.post("/tasks", data={"patient_id": "3", "title": "Not mine", "task_type": "general", "due_at": "2027-01-01", "priority": "low"})
     assert forged.status_code == 404

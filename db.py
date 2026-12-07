@@ -566,6 +566,136 @@ def quick_links(patient_id):
     return links
 
 
+#yearly reminders: show overdue first, then the soonest due
+def list_reminders(patient_id):
+    return fetch_all(
+        """
+        SELECT
+          yr.*,
+          m.name AS medication_name,
+          m.dosage AS medication_dosage,
+          CASE
+            WHEN yr.status = 'active' AND date(yr.next_due_at) < date('now', 'localtime') THEN 1
+            ELSE 0
+          END AS is_overdue,
+          CASE
+            WHEN yr.status = 'active'
+              AND date(yr.next_due_at) <= date('now', 'localtime', '+30 days') THEN 1
+            ELSE 0
+          END AS is_due_soon
+        FROM yearly_reminders yr
+        LEFT JOIN medications m ON m.id = yr.medication_id
+        WHERE yr.patient_id = ?
+        ORDER BY CASE yr.status WHEN 'active' THEN 0 ELSE 1 END, yr.next_due_at
+        """,
+        (patient_id,),
+    )
+
+
+def get_reminder(reminder_id):
+    return fetch_one("SELECT * FROM yearly_reminders WHERE id = ?", (reminder_id,))
+
+
+def medication_for_patient(medication_id, patient_id):
+    return fetch_one(
+        "SELECT id, name, dosage FROM medications WHERE id = ? AND patient_id = ?",
+        (medication_id, patient_id),
+    )
+
+
+def create_reminder(patient_id, kind, title, details, next_due_at, medication_id):
+    return execute(
+        """
+        INSERT INTO yearly_reminders (
+          patient_id, medication_id, kind, title, details, next_due_at, status
+        ) VALUES (?, ?, ?, ?, ?, ?, 'active')
+        """,
+        (patient_id, medication_id, kind, title, details, next_due_at),
+    )
+
+
+def complete_reminder(reminder_id):
+    reminder = get_reminder(reminder_id)
+    if reminder is None:
+        return None, "missing"
+    if reminder["status"] != "active":
+        return reminder, "paused"
+    #marking it done records today and moves the due date forward one year;
+    #if it was done late, the next one is due a year from today instead
+    execute(
+        """
+        UPDATE yearly_reminders
+        SET last_done_at = date('now', 'localtime'),
+            next_due_at = CASE
+              WHEN date(next_due_at) < date('now', 'localtime')
+                THEN date('now', 'localtime', '+1 year')
+              ELSE date(next_due_at, '+1 year')
+            END
+        WHERE id = ? AND status = 'active'
+        """,
+        (reminder_id,),
+    )
+    return get_reminder(reminder_id), "done"
+
+
+def set_reminder_status(reminder_id, status):
+    reminder = get_reminder(reminder_id)
+    if reminder is None:
+        return None
+    execute("UPDATE yearly_reminders SET status = ? WHERE id = ?", (status, reminder_id))
+    return reminder
+
+
+def delete_reminder(reminder_id):
+    reminder = get_reminder(reminder_id)
+    if reminder is None:
+        return None
+    execute("DELETE FROM yearly_reminders WHERE id = ?", (reminder_id,))
+    return reminder
+
+
+#appointment details used to build calendar files
+APPOINTMENT_DETAIL_SQL = """
+    SELECT
+      a.*,
+      pr.full_name AS provider_name,
+      pr.role AS provider_role,
+      d.name AS department_name
+    FROM appointments a
+    JOIN providers pr ON pr.id = a.provider_id
+    JOIN departments d ON d.id = pr.department_id
+"""
+
+
+def appointment_detail(appointment_id):
+    return fetch_one(APPOINTMENT_DETAIL_SQL + " WHERE a.id = ?", (appointment_id,))
+
+
+def upcoming_appointments(patient_id):
+    return fetch_all(
+        APPOINTMENT_DETAIL_SQL
+        + """
+        WHERE a.patient_id = ?
+          AND a.status = 'scheduled'
+          AND a.starts_at > datetime('now', 'localtime')
+        ORDER BY a.starts_at
+        """,
+        (patient_id,),
+    )
+
+
+def reminder_detail(reminder_id):
+    return fetch_one(
+        """
+        SELECT yr.*, m.name AS medication_name
+        FROM yearly_reminders yr
+        LEFT JOIN medications m ON m.id = yr.medication_id
+        WHERE yr.id = ?
+        """,
+        (reminder_id,),
+    )
+
+
 if __name__ == "__main__":
     import argparse
 

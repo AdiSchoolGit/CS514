@@ -220,6 +220,8 @@ def show_appointments(patient, errors=None, form=None, status_code=200):
             patient=patient,
             appointments=db.list_appointments(patient["id"]),
             providers=db.list_providers(),
+            reminder_choices=calendar_ics.REMINDER_CHOICES,
+            default_reminder=calendar_ics.DEFAULT_REMINDER,
             errors=errors or [],
             form=form or {},
         ),
@@ -635,8 +637,12 @@ def create_app(db_path=None):
         if appointment["status"] != "scheduled":
             flash("Only scheduled appointments can be added to a calendar.", "error")
             return redirect(url_for("appointments", patient_id=appointment["patient_id"]))
+        alerts = calendar_ics.parse_reminder(request.args.get("remind"))
+        if alerts is None:
+            flash("Choose a reminder from the list.", "error")
+            return redirect(url_for("appointments", patient_id=appointment["patient_id"]))
         return calendar_download(
-            [calendar_ics.appointment_event(appointment)],
+            [calendar_ics.appointment_event(appointment, alerts)],
             f"appointment-{appointment_id}.ics",
             "Care Overview appointment",
         )
@@ -644,7 +650,11 @@ def create_app(db_path=None):
     @app.get("/calendar/<int:patient_id>/appointments.ics")
     def appointments_calendar(patient_id):
         require_patient(patient_id)
-        events = [calendar_ics.appointment_event(a) for a in db.upcoming_appointments(patient_id)]
+        alerts = calendar_ics.parse_reminder(request.args.get("remind"))
+        if alerts is None:
+            flash("Choose a reminder from the list.", "error")
+            return redirect(url_for("appointments", patient_id=patient_id))
+        events = [calendar_ics.appointment_event(a, alerts) for a in db.upcoming_appointments(patient_id)]
         return calendar_download(events, "care-overview-appointments.ics", "Care Overview appointments")
 
     @app.get("/reminders/<int:reminder_id>/calendar.ics")

@@ -587,6 +587,28 @@ a.button-quiet {
   color: var(--pink-dark);
 }
 
+.calendar-form {
+  margin: 8px 0 0;
+}
+
+.calendar-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.calendar-controls select {
+  width: auto;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+
+.record .calendar-form {
+  margin: 0;
+}
+
 .button-danger,
 .record .button-danger {
   background: transparent;

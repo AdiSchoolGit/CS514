@@ -4,7 +4,17 @@
 <header class="page-header">
   <h1>Appointments</h1>
   <p class="meta">{{ patient.name }}</p>
-  <p class="card-link"><a href="{{ url_for('appointments_calendar', patient_id=patient.id) }}">Download all upcoming appointments (.ics)</a></p>
+  <form class="calendar-form" method="get" action="{{ url_for('appointments_calendar', patient_id=patient.id) }}">
+    <label for="remind-all">Add all upcoming appointments to your calendar</label>
+    <div class="calendar-controls">
+      <select id="remind-all" name="remind">
+        {% for value, text in reminder_choices %}
+        <option value="{{ value }}" {% if value == default_reminder %}selected{% endif %}>{{ text }}</option>
+        {% endfor %}
+      </select>
+      <button class="button button-quiet" type="submit">Download .ics</button>
+    </div>
+  </form>
 </header>
 
 {% if appointments %}
@@ -23,7 +33,17 @@
     </details>
     {% if item.status == 'scheduled' %}
     <div class="row-actions">
-      <a class="button button-quiet" href="{{ url_for('appointment_calendar', appointment_id=item.id) }}">Add to calendar</a>
+      <form class="calendar-form" method="get" action="{{ url_for('appointment_calendar', appointment_id=item.id) }}">
+        <label class="sr-only" for="remind-{{ item.id }}">Reminder for {{ item.reason }}</label>
+        <div class="calendar-controls">
+          <select id="remind-{{ item.id }}" name="remind">
+            {% for value, text in reminder_choices %}
+            <option value="{{ value }}" {% if value == default_reminder %}selected{% endif %}>{{ text }}</option>
+            {% endfor %}
+          </select>
+          <button class="button button-quiet" type="submit">Add to calendar</button>
+        </div>
+      </form>
       <form method="post" action="{{ url_for('cancel_appointment', appointment_id=item.id) }}">
         <button class="button button-danger" type="submit">Cancel appointment</button>
       </form>

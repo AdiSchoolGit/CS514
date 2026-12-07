@@ -5,6 +5,27 @@ from datetime import date, datetime, timedelta, timezone
 PRODID = "-//Care Overview//CS 514//EN"
 APPOINTMENT_MINUTES = 30
 
+#reminder choices offered for appointments, in minutes before the visit
+REMINDER_CHOICES = [
+    ("", "No reminder"),
+    ("60", "1 hour before"),
+    ("1440", "1 day before"),
+    ("1440,60", "1 day and 1 hour before"),
+    ("10080", "1 week before"),
+]
+DEFAULT_REMINDER = "1440"
+YEARLY_REMINDER_ALERTS = [10080]
+
+
+#read a reminder choice like "1440,60"; anything not offered is refused
+def parse_reminder(value):
+    allowed = {choice for choice, _label in REMINDER_CHOICES}
+    if value is None:
+        value = DEFAULT_REMINDER
+    if value not in allowed:
+        return None
+    return [int(part) for part in value.split(",") if part]
+
 
 #commas, semicolons, backslashes, and newlines have special meaning in .ics text
 def escape(text):
@@ -62,8 +83,23 @@ def event_lines(event, now):
         lines.append(f"LOCATION:{escape(event['location'])}")
     if event.get("description"):
         lines.append(f"DESCRIPTION:{escape(event['description'])}")
+    for minutes in event.get("alerts", []):
+        lines.extend([
+            "BEGIN:VALARM",
+            "ACTION:DISPLAY",
+            f"DESCRIPTION:{escape('Reminder: ' + event['summary'])}",
+            f"TRIGGER:{trigger(minutes)}",
+            "END:VALARM",
+        ])
     lines.append("END:VEVENT")
     return lines
+
+
+#a positive number of minutes means "this long before the event starts"
+def trigger(minutes):
+    if minutes % 1440 == 0:
+        return f"-P{minutes // 1440}D"
+    return f"-PT{minutes}M"
 
 
 def build_calendar(events, name="Care Overview"):
@@ -82,7 +118,7 @@ def build_calendar(events, name="Care Overview"):
     return "\r\n".join(fold(line) for line in lines) + "\r\n"
 
 
-def appointment_event(appointment):
+def appointment_event(appointment, alerts=()):
     details = [
         f"With {appointment['provider_name']}, {appointment['provider_role']} ({appointment['department_name']})",
         f"Reason: {appointment['reason']}",
@@ -96,6 +132,7 @@ def appointment_event(appointment):
         "summary": appointment["reason"],
         "location": appointment["location"],
         "description": "\n".join(details),
+        "alerts": list(alerts),
     }
 
 
@@ -110,6 +147,7 @@ def reminder_event(reminder):
         "uid": f"reminder-{reminder['id']}@care-overview",
         "start": date.fromisoformat(reminder["next_due_at"]),
         "yearly": True,
+        "alerts": YEARLY_REMINDER_ALERTS,
         "summary": reminder["title"],
         "description": "\n".join(details),
     }

@@ -4,7 +4,7 @@
 <header class="page-header">
   <h1>Yearly reminders</h1>
   <p class="meta">{{ patient.name }} · Vaccines and prescription refills that come around every year</p>
-  {% if reminders %}<p class="card-link"><a href="{{ url_for('reminders_calendar', patient_id=patient.id) }}">Add all to calendar (.ics, repeats yearly)</a></p>{% endif %}
+  {% if reminders %}<p class="card-link"><a href="{{ url_for('reminders_calendar', patient_id=patient.id) }}">Add all to calendar (.ics, repeats yearly, alerts a week before)</a></p>{% endif %}
 </header>
 
 {% if reminders %}

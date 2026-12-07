@@ -122,6 +122,21 @@ CREATE TABLE prescriptions (
   status TEXT NOT NULL CHECK (status IN ('active', 'refill_due', 'expired'))
 );
 
+--yearly reminders for vaccines and medication refills
+CREATE TABLE yearly_reminders (
+  id INTEGER PRIMARY KEY,
+  patient_id INTEGER NOT NULL REFERENCES patients(id),
+  medication_id INTEGER REFERENCES medications(id),
+  kind TEXT NOT NULL CHECK (kind IN ('vaccine', 'medication_refill')),
+  title TEXT NOT NULL,
+  details TEXT,
+  next_due_at TEXT NOT NULL,
+  last_done_at TEXT,
+  status TEXT NOT NULL CHECK (status IN ('active', 'paused')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  CHECK (kind <> 'medication_refill' OR medication_id IS NOT NULL)
+);
+
 --referrals, notifications, and dashboard shortcuts
 CREATE TABLE referrals (
   id INTEGER PRIMARY KEY,
@@ -165,6 +180,7 @@ CREATE INDEX idx_medications_patient_status ON medications(patient_id, status);
 CREATE INDEX idx_prescriptions_status_refill ON prescriptions(status, next_refill_at);
 CREATE INDEX idx_referrals_patient_status ON referrals(patient_id, status);
 CREATE INDEX idx_notifications_patient_status_created ON notifications(patient_id, status, created_at);
+CREATE INDEX idx_reminders_patient_status_due ON yearly_reminders(patient_id, status, next_due_at);
 
 --combines important counts and appointment info for the dashboard
 CREATE VIEW care_overview_view AS
@@ -242,5 +258,12 @@ SELECT
     SELECT COUNT(*)
     FROM notifications n
     WHERE n.patient_id = p.id AND n.status = 'open'
-  ) AS open_notification_count
+  ) AS open_notification_count,
+  (
+    SELECT COUNT(*)
+    FROM yearly_reminders yr
+    WHERE yr.patient_id = p.id
+      AND yr.status = 'active'
+      AND date(yr.next_due_at) <= date('now', 'localtime', '+30 days')
+  ) AS due_reminder_count
 FROM patients p;

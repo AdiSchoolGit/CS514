@@ -645,3 +645,30 @@ INSERT INTO users (id, username, password_hash, patient_id) VALUES
   (4, 'priya', 'pbkdf2:sha256:1000000$h37OBpZy3D4oxzVW$17e002dc4e173d4ad9fec53fc52065dd3e450ffc69f2ff97d6533d8bb088abb1', 4),
   (5, 'marcus', 'pbkdf2:sha256:1000000$teB52TYP5KThqCJi$c239b850580476968d42a091435e218ea50311ac8ed4986d7f9b7f2adc1bb6dc', 5),
   (6, 'graham', 'pbkdf2:sha256:1000000$PG1tppP8pBXagVX0$071c363aacfc13fab71e23c5caac7bea2d32aa5ac368636a4b3d50a9f7f1bd0f', 6);
+
+--yearly reminders for vaccines and medication refills
+INSERT INTO yearly_reminders (
+  id, patient_id, medication_id, kind, title, details, next_due_at, last_done_at, status
+) VALUES
+  (1, 1, NULL, 'vaccine', 'Flu shot', 'Available at River City Pharmacy or the Family Medicine clinic.',
+    date('now', 'localtime', '+20 days'), date('now', 'localtime', '-345 days'), 'active'),
+  (2, 1, 1, 'medication_refill', 'Renew Lisinopril prescription', 'Ask for a new year of refills at your yearly checkup.',
+    date('now', 'localtime', '+120 days'), date('now', 'localtime', '-245 days'), 'active'),
+  (3, 3, NULL, 'vaccine', 'Flu shot', NULL,
+    date('now', 'localtime', '-5 days'), date('now', 'localtime', '-370 days'), 'active'),
+  (4, 3, NULL, 'vaccine', 'COVID-19 booster', 'Bring your vaccine card.',
+    date('now', 'localtime', '+200 days'), date('now', 'localtime', '-165 days'), 'active'),
+  (5, 3, 5, 'medication_refill', 'Renew Metformin prescription', NULL,
+    date('now', 'localtime', '+10 days'), date('now', 'localtime', '-355 days'), 'active'),
+  (6, 4, NULL, 'vaccine', 'Flu shot', NULL,
+    date('now', 'localtime', '+60 days'), NULL, 'active'),
+  (7, 4, 8, 'medication_refill', 'Renew Levothyroxine prescription', 'A thyroid blood test may be needed first.',
+    date('now', 'localtime', '+15 days'), date('now', 'localtime', '-350 days'), 'active'),
+  (8, 5, NULL, 'vaccine', 'Flu shot', 'High-dose flu shots are offered for adults 65 and older.',
+    date('now', 'localtime', '+3 days'), date('now', 'localtime', '-362 days'), 'active'),
+  (9, 5, 10, 'medication_refill', 'Renew Amlodipine prescription', NULL,
+    date('now', 'localtime', '+90 days'), date('now', 'localtime', '-275 days'), 'active'),
+  (10, 6, NULL, 'vaccine', 'Flu shot', NULL,
+    date('now', 'localtime', '+45 days'), NULL, 'active'),
+  (11, 6, 12, 'medication_refill', 'Renew Lisinopril prescription', NULL,
+    date('now', 'localtime', '+5 days'), NULL, 'paused');

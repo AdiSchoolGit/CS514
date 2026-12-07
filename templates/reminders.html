@@ -4,6 +4,7 @@
 <header class="page-header">
   <h1>Yearly reminders</h1>
   <p class="meta">{{ patient.name }} · Vaccines and prescription refills that come around every year</p>
+  {% if reminders %}<p class="card-link"><a href="{{ url_for('reminders_calendar', patient_id=patient.id) }}">Add all to calendar (.ics, repeats yearly)</a></p>{% endif %}
 </header>
 
 {% if reminders %}
@@ -27,6 +28,7 @@
       <form method="post" action="{{ url_for('complete_reminder', reminder_id=item.id) }}">
         <button class="button" type="submit">Mark done for this year</button>
       </form>
+      <a class="button button-quiet" href="{{ url_for('reminder_calendar', reminder_id=item.id) }}">Add to calendar</a>
       <form method="post" action="{{ url_for('pause_reminder', reminder_id=item.id) }}">
         <button type="submit">Pause</button>
       </form>

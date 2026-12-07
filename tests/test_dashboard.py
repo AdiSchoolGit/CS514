@@ -26,6 +26,10 @@ PLANNED_ROUTES = {
     "POST /reminders/<reminder_id>/pause",
     "POST /reminders/<reminder_id>/resume",
     "POST /reminders/<reminder_id>/delete",
+    "GET /appointments/<appointment_id>/calendar.ics",
+    "GET /calendar/<patient_id>/appointments.ics",
+    "GET /reminders/<reminder_id>/calendar.ics",
+    "GET /calendar/<patient_id>/reminders.ics",
     "GET /api/care-overview/<patient_id>",
 }
 

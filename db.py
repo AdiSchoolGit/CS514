@@ -654,6 +654,48 @@ def delete_reminder(reminder_id):
     return reminder
 
 
+#appointment details used to build calendar files
+APPOINTMENT_DETAIL_SQL = """
+    SELECT
+      a.*,
+      pr.full_name AS provider_name,
+      pr.role AS provider_role,
+      d.name AS department_name
+    FROM appointments a
+    JOIN providers pr ON pr.id = a.provider_id
+    JOIN departments d ON d.id = pr.department_id
+"""
+
+
+def appointment_detail(appointment_id):
+    return fetch_one(APPOINTMENT_DETAIL_SQL + " WHERE a.id = ?", (appointment_id,))
+
+
+def upcoming_appointments(patient_id):
+    return fetch_all(
+        APPOINTMENT_DETAIL_SQL
+        + """
+        WHERE a.patient_id = ?
+          AND a.status = 'scheduled'
+          AND a.starts_at > datetime('now', 'localtime')
+        ORDER BY a.starts_at
+        """,
+        (patient_id,),
+    )
+
+
+def reminder_detail(reminder_id):
+    return fetch_one(
+        """
+        SELECT yr.*, m.name AS medication_name
+        FROM yearly_reminders yr
+        LEFT JOIN medications m ON m.id = yr.medication_id
+        WHERE yr.id = ?
+        """,
+        (reminder_id,),
+    )
+
+
 if __name__ == "__main__":
     import argparse
 

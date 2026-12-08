@@ -3,9 +3,9 @@
 import os
 import secrets
 import sqlite3
-from datetime import datetime
+from datetime import date, datetime
 
-from flask import Flask, Response, abort, flash, jsonify, redirect, render_template, request, url_for
+from flask import Flask, Response, abort, flash, g, jsonify, redirect, render_template, request, url_for
 
 import auth
 import calendar_ics
@@ -13,6 +13,13 @@ import db
 
 #shown to users for database status values
 LABELS = {
+    "child": "Child",
+    "grandchild": "Grandchild",
+    "parent": "Parent",
+    "grandparent": "Grandparent",
+    "spouse": "Spouse or partner",
+    "sibling": "Sibling",
+    "other": "Other",
     "scheduled": "Scheduled",
     "completed": "Completed",
     "cancelled": "Cancelled",
@@ -181,7 +188,8 @@ def task_focus(task):
     }
 
 #turn the dashboard counts into a short summary sentence
-def attention_sentence(overview):
+#on a family member's dashboard the sentence talks about them ("Lily has") instead of "You have"
+def attention_sentence(overview, name=None):
     parts = []
     if overview["open_task_count"]:
         text = plural(overview["open_task_count"], "task") + " to do"
@@ -193,10 +201,11 @@ def attention_sentence(overview):
     if overview["new_result_count"]:
         parts.append(plural(overview["new_result_count"], "new result"))
     if not parts:
-        return "You're all caught up."
+        return f"{name} is all caught up." if name else "You're all caught up."
+    subject = f"{name} has" if name else "You have"
     if len(parts) == 1:
-        return f"You have {parts[0]}."
-    return f"You have {', '.join(parts[:-1])} and {parts[-1]}."
+        return f"{subject} {parts[0]}."
+    return f"{subject} {', '.join(parts[:-1])} and {parts[-1]}."
 
 
 def back_to(default_url):
@@ -281,6 +290,14 @@ def create_app(db_path=None):
     app.template_filter("label")(label_text)
     app.template_filter("visit_label")(visit_label)
 
+    #every page can show whose records are open and switch between family profiles
+    @app.context_processor
+    def family_context():
+        user = getattr(g, "user", None)
+        if user is None:
+            return {"me": None, "family": []}
+        return {"me": db.get_patient(user["patient_id"]), "family": db.list_family_profiles(user["id"])}
+
     @app.before_request
     def open_connection():
         db.connect(app.config["DB_PATH"])
@@ -316,11 +333,15 @@ def create_app(db_path=None):
         ranked = rank_tasks(db.list_tasks(patient_id, open_only=True))
         focus = pick_focus(patient_id, ranked)
         focus_task_id = focus.get("task_id") if focus else None
+        user = getattr(g, "user", None)
+        viewing_family = user is not None and user["patient_id"] != patient_id
+        name = patient["first_name"] if viewing_family else None
         return render_template(
             "dashboard.html",
             patient=patient,
             overview=overview,
-            summary=attention_sentence(overview),
+            summary=attention_sentence(overview, name),
+            subject_name=name,
             focus=focus,
             later_tasks=[task for task in ranked if task["id"] != focus_task_id],
             recent_visit=db.recent_visit(patient_id),
@@ -677,6 +698,77 @@ def create_app(db_path=None):
             if r["status"] == "active"
         ]
         return calendar_download(events, "care-overview-yearly-reminders.ics", "Care Overview yearly reminders")
+
+    #family profiles: children, grandparents, and others whose care this user helps manage
+    def show_family(errors=None, form=None, status_code=200):
+        return (
+            render_template(
+                "family.html",
+                patient=db.get_patient(g.user["patient_id"]),
+                relationships=db.RELATIONSHIPS,
+                errors=errors or [],
+                form=form or {},
+            ),
+            status_code,
+        )
+
+    def require_user():
+        if getattr(g, "user", None) is None:
+            flash("Sign in to manage family profiles.", "error")
+            return False
+        return True
+
+    @app.get("/family")
+    def family():
+        if not require_user():
+            return redirect(url_for("login"))
+        return show_family()
+
+    @app.post("/family")
+    def add_family_member():
+        if not require_user():
+            return redirect(url_for("login"))
+        form = {
+            "first_name": clean(request.form.get("first_name")),
+            "last_name": clean(request.form.get("last_name")),
+            "dob": clean(request.form.get("dob")),
+            "relationship": clean(request.form.get("relationship")),
+        }
+        errors = []
+        dob = normalize_date(form["dob"])
+        if not form["first_name"]:
+            errors.append("First name is required.")
+        if not form["last_name"]:
+            errors.append("Last name is required.")
+        if not form["dob"]:
+            errors.append("Date of birth is required.")
+        elif dob is None:
+            errors.append("Enter a valid date of birth.")
+        elif dob > date.today().isoformat():
+            errors.append("Date of birth cannot be in the future.")
+        if form["relationship"] not in db.RELATIONSHIPS:
+            errors.append("Choose how this person is related to you.")
+        if errors:
+            return show_family(errors, form, 400)
+        try:
+            patient_id = db.add_family_profile(
+                g.user["id"], form["first_name"], form["last_name"], dob, form["relationship"]
+            )
+        except sqlite3.IntegrityError:
+            return show_family(["That family profile could not be saved."], form, 400)
+        flash(f"{form['first_name']} was added to your family profiles.", "success")
+        return redirect(url_for("dashboard", patient_id=patient_id))
+
+    @app.post("/family/<int:profile_id>/remove")
+    def remove_family_member(profile_id):
+        if not require_user():
+            return redirect(url_for("login"))
+        profile = db.remove_family_profile(profile_id)
+        if profile is None:
+            abort(404)
+        person = db.get_patient(profile["patient_id"])
+        flash(f"{person['first_name']} was removed from your family profiles.", "success")
+        return redirect(url_for("family"))
 
     #JSON endpoint used to return dashboard data
     @app.get("/api/care-overview/<int:patient_id>")

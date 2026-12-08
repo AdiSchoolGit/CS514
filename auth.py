@@ -1,4 +1,4 @@
-"""Sign-in, sign-out, and the rule that patients only reach their own records"""
+"""Sign-in, sign-out, and the rule that users only reach their own records and their family profiles"""
 
 from flask import abort, flash, g, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
@@ -47,8 +47,14 @@ def register(app):
             return redirect(url_for("login"))
         if request.endpoint in ("home", "patients"):
             return redirect(url_for("dashboard", patient_id=g.user["patient_id"]))
-        if requested_patients() - {g.user["patient_id"]}:
+        #users may open their own records and the family profiles on their account
+        if requested_patients() - db.allowed_patient_ids(g.user):
             abort(404)
+        profile_id = (request.view_args or {}).get("profile_id")
+        if profile_id is not None:
+            profile = db.get_family_profile(profile_id)
+            if profile is None or profile["user_id"] != g.user["id"]:
+                abort(404)
         return None
 
     @app.route("/login", methods=["GET", "POST"])

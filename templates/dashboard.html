@@ -5,7 +5,7 @@
 <div class="stack">
   <header class="page-header">
     <h1>{{ patient.name }}</h1>
-    <p class="summary">{{ summary }}{% if upcoming %} Your next visit is {{ upcoming.starts_at|when }}.{% endif %}</p>
+    <p class="summary">{{ summary }}{% if upcoming %} {{ subject_name ~ "'s" if subject_name else "Your" }} next visit is {{ upcoming.starts_at|when }}.{% endif %}</p>
     <details class="more">
       <summary>Profile</summary>
       <p class="meta">Born {{ patient.dob|when }} · Age {{ patient.age }} · {{ patient.email }} · {{ patient.phone }}</p>

@@ -19,6 +19,7 @@ The project uses fictional patients, providers, and medical records. It does not
 - Add and cancel appointments
 - Add, complete, and delete tasks
 - Update dashboard counts after changes
+- Display settings: choose larger text and a high-contrast theme, remembered in the browser
 
 ## Technology
 
@@ -69,7 +70,7 @@ The database uses sample data for eight fictional patients, including two family
 python -m pytest
 ```
 
-The current test suite contains 142 tests. The tests check database constraints, queries, CRUD operations, dashboard counts, yearly reminders, calendar files, family profiles, and transaction behavior.
+The current test suite contains 220 tests. The tests check database constraints, queries, CRUD operations, dashboard counts, yearly reminders, calendar files, family profiles, transaction behavior, and the text size and contrast settings.
 
 ## Project Structure
 
@@ -80,7 +81,7 @@ The current test suite contains 142 tests. The tests check database constraints,
 - `seed.sql` inserts fictional patients and sample records.
 - `queries.sql` contains example SQL queries.
 - `templates/` contains the Flask HTML templates.
-- `static/` contains the CSS and JavaScript used by the Flask application.
+- `static/` contains the CSS and JavaScript used by the Flask application, including `display.js` for the text size and contrast settings.
 - `frontend/` contains the separate static frontend prototype.
 - `tests/` contains the automated tests.
 - `DESIGN.md` describes the interface design.
@@ -134,3 +135,13 @@ The Family page lets a signed-in user add the people whose care they help with, 
 - **Adding:** enter a name, date of birth, and relationship. The new patient record and the link to your account are saved in one transaction, so a failure saves neither. Email is optional because young children may not have one.
 - **Removing:** removes the profile from your account only. The family member's records are kept.
 - **Privacy:** a user can open only their own records and their own family profiles. Records of anyone else return "That page does not exist." A trigger stops a user from adding their own record as a family profile.
+
+## Text Size and Contrast
+
+The "Text size & contrast" menu in the sidebar makes the pages easier to read. The choice applies to every page, including the sign-in and privacy pages.
+
+- **Text size:** Default, Large (125%), or Extra large (150%). All text scales together, including headings, buttons, and the sidebar.
+- **Contrast:** Standard or High contrast. High contrast uses black text on white, darker accent colors, and outlines around tiles and badges, so meaning never depends on color alone. Text in the high-contrast theme meets WCAG AAA contrast (7:1), and the standard theme meets AA (4.5:1).
+- **Remembered:** The choice is saved in the browser's local storage on that device. It is not tied to an account, so it does not follow a user to another browser or device. If the browser blocks storage, the setting still works until the page is closed.
+- **How it works:** `static/display.js` sets `data-text-size` and `data-contrast` on the page, and `static/styles.css` responds by changing its font size and color variables. Font sizes use `rem` and colors use CSS variables, so new styles should do the same for the settings to apply.
+- **Keyboard and screen readers:** The options are buttons that report which one is selected, and the menu opens and closes from the keyboard. The menu appears only when JavaScript is turned on.

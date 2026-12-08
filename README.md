@@ -35,6 +35,8 @@ Note: every start resets the sample data.
 - Add, complete, and delete tasks
 - Update dashboard counts after changes
 - Display settings: choose larger text and a high-contrast theme, remembered in the browser
+- Voice typing for task details using the browser microphone
+- Read the dashboard summary and next task aloud using browser text-to-speech
 
 ## Technology
 
@@ -118,7 +120,9 @@ The project demonstrates:
 
 ## Limitations
 
-This project uses fictional data and is intended for demonstration purposes only. Sign-in uses demo accounts with a shared password, and the application does not provide medical advice, interpret test results, or connect to real patient records.
+This project uses fictional data and is intended for demonstration purposes only. Sign-in uses demo accounts with a shared password, and the application does not provide medical advice, interpret test results, or connect to real patient records 
+
+Speech features depend on browser support and microphone permissions. Google Chrome is recommended for voice typing.
 
 ## Signing in
 

@@ -31,4 +31,4 @@ The two images are drawn from `schema.sql`. After the schema changes, run this f
 python docs/make_er_diagram.py
 ```
 
-A new table needs one line added to the `CENTRAL` list in that script so it gets a place in the layout.
+A new table needs to be added to the `TOP_ROW` or `BOTTOM_ROW` list in that script so it gets a place in the layout.

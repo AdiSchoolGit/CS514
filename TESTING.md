@@ -65,6 +65,10 @@ The frontend should also be checked manually for:
 - Text size and contrast controls: choose each option, reload, and move to another page to confirm the choice is kept
 - Layout at Extra large text on desktop and phone width (no overlapping text, no sideways scrolling)
 - High contrast on every page, including badges, buttons, and the focus outline
+- Voice typing adds spoken words to the task details field
+- Dashboard text-to-speech reads the summary and current next task aloud
+- Text-to-speech can be stopped while it is speaking
+- Speech features still allow regular typing when voice features are unavailable
 
 The static frontend is not fully tested by pytest. In particular, pytest does not run `static/display.js` in a browser, so saving and applying the settings is a manual check.
 

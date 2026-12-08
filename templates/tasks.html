@@ -56,7 +56,17 @@
     <div class="field">
       <label for="details">Details</label>
       <textarea id="details" name="details" maxlength="400">{{ form.details }}</textarea>
+
+      <button
+      class="button button-quiet"
+      type="button"
+      id="voice-button">
+      Start voice typing
+      </button>
+
+      <p id="voice-status" class="meta" role="status"></p>
     </div>
+    
     <div class="field">
       <label for="task_type">Task type</label>
       <select id="task_type" name="task_type" required>

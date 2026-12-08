@@ -696,6 +696,81 @@ def reminder_detail(reminder_id):
     )
 
 
+#family profiles: other patients a signed-in user helps manage
+RELATIONSHIPS = ["child", "grandchild", "parent", "grandparent", "spouse", "sibling", "other"]
+
+
+def list_family_profiles(user_id):
+    rows = fetch_all(
+        """
+        SELECT
+          fp.id AS profile_id,
+          fp.relationship,
+          fp.created_at AS added_at,
+          p.*,
+          v.open_task_count,
+          v.unread_message_count,
+          v.new_result_count,
+          v.next_appointment_at
+        FROM family_profiles fp
+        JOIN patients p ON p.id = fp.patient_id
+        JOIN care_overview_view v ON v.patient_id = p.id
+        WHERE fp.user_id = ?
+        ORDER BY p.dob DESC, p.first_name
+        """,
+        (user_id,),
+    )
+    return [with_age(row) | {"profile_id": row["profile_id"]} for row in rows]
+
+
+def get_family_profile(profile_id):
+    return fetch_one("SELECT * FROM family_profiles WHERE id = ?", (profile_id,))
+
+
+def family_relationship(user_id, patient_id):
+    row = fetch_one(
+        "SELECT relationship FROM family_profiles WHERE user_id = ? AND patient_id = ?",
+        (user_id, patient_id),
+    )
+    return row["relationship"] if row else None
+
+
+#the patients a user may open: their own record plus their family profiles
+def allowed_patient_ids(user):
+    rows = fetch_all("SELECT patient_id FROM family_profiles WHERE user_id = ?", (user["id"],))
+    return {user["patient_id"]} | {row["patient_id"] for row in rows}
+
+
+def add_family_profile(user_id, first_name, last_name, dob, relationship, email=None, phone=None):
+    conn = get_db()
+    try:
+        #the new patient record and the link to this user are saved together, or not at all
+        conn.execute("BEGIN IMMEDIATE")
+        cursor = conn.execute(
+            "INSERT INTO patients (first_name, last_name, dob, email, phone) VALUES (?, ?, ?, ?, ?)",
+            (first_name, last_name, dob, email, phone),
+        )
+        patient_id = cursor.lastrowid
+        conn.execute(
+            "INSERT INTO family_profiles (user_id, patient_id, relationship) VALUES (?, ?, ?)",
+            (user_id, patient_id, relationship),
+        )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
+    return patient_id
+
+
+#removing a profile only removes it from this account; the patient's records are kept
+def remove_family_profile(profile_id):
+    profile = get_family_profile(profile_id)
+    if profile is None:
+        return None
+    execute("DELETE FROM family_profiles WHERE id = ?", (profile_id,))
+    return profile
+
+
 if __name__ == "__main__":
     import argparse
 

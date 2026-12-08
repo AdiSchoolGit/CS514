@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Family profiles{% endblock %}
+{% block content %}
+<header class="page-header">
+  <h1>Family profiles</h1>
+  <p class="meta">Add the people whose care you help with, like your children or grandparents, and switch to their records any time.</p>
+</header>
+
+{% if family %}
+<ul class="family-grid">
+  {% for person in family %}
+  <li class="card family-card">
+    <div class="family-card-head">
+      <span class="avatar" aria-hidden="true">{{ person.first_name[0] }}</span>
+      <div>
+        <h2>{{ person.name }}</h2>
+        <p class="meta">{{ person.relationship|label }} · {{ person.age }} {{ 'year' if person.age == 1 else 'years' }} old</p>
+      </div>
+    </div>
+    <p class="meta">
+      {{ person.open_task_count }} {{ 'task' if person.open_task_count == 1 else 'tasks' }} ·
+      {{ person.unread_message_count }} unread {{ 'message' if person.unread_message_count == 1 else 'messages' }} ·
+      {% if person.next_appointment_at %}Next visit {{ person.next_appointment_at|when }}{% else %}No visits scheduled{% endif %}
+    </p>
+    <div class="row-actions">
+      <a class="button" href="{{ url_for('dashboard', patient_id=person.id) }}">Open {{ person.first_name }}'s records</a>
+      <form method="post" action="{{ url_for('remove_family_member', profile_id=person.profile_id) }}">
+        <button class="button button-danger" type="submit">Remove</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+<p class="meta">Removing a profile only takes it off your account. Their records are kept.</p>
+{% else %}
+<p class="empty">No family profiles yet. Add someone below to manage their care from your account.</p>
+{% endif %}
+
+<details class="card add-form" {% if errors or not family %}open{% endif %}>
+  <summary><h2 id="add-family">+ Add a family member</h2></summary>
+  {% if errors %}
+  <ul class="form-errors" role="alert">
+    {% for message in errors %}
+    <li>{{ message }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  <form method="post" action="{{ url_for('add_family_member') }}">
+    <div class="field">
+      <label for="first_name">First name</label>
+      <input id="first_name" name="first_name" type="text" value="{{ form.first_name }}" maxlength="60" required autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="last_name">Last name</label>
+      <input id="last_name" name="last_name" type="text" value="{{ form.last_name }}" maxlength="60" required autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="dob">Date of birth</label>
+      <input id="dob" name="dob" type="date" value="{{ form.dob }}" required>
+    </div>
+    <div class="field">
+      <label for="relationship">They are your…</label>
+      <select id="relationship" name="relationship" required>
+        <option value="">Choose one</option>
+        {% for value in relationships %}
+        <option value="{{ value }}" {% if form.relationship == value %}selected{% endif %}>{{ value|label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button class="button" type="submit">Add family member</button>
+  </form>
+</details>
+{% endblock %}

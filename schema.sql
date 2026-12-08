@@ -8,7 +8,8 @@ CREATE TABLE patients (
   first_name TEXT NOT NULL,
   last_name TEXT NOT NULL,
   dob TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE,
+  --email is optional because family members such as young children may not have one
+  email TEXT UNIQUE,
   phone TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
@@ -137,6 +138,26 @@ CREATE TABLE yearly_reminders (
   CHECK (kind <> 'medication_refill' OR medication_id IS NOT NULL)
 );
 
+--family profiles: other patients (such as children or grandparents) whose care a signed-in user helps manage
+CREATE TABLE family_profiles (
+  id INTEGER PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id),
+  patient_id INTEGER NOT NULL REFERENCES patients(id),
+  relationship TEXT NOT NULL CHECK (
+    relationship IN ('child', 'grandchild', 'parent', 'grandparent', 'spouse', 'sibling', 'other')
+  ),
+  created_at TEXT NOT NULL DEFAULT (datetime('now', 'localtime')),
+  UNIQUE (user_id, patient_id)
+);
+
+--a user cannot add their own record as a family profile
+CREATE TRIGGER family_profiles_not_self
+BEFORE INSERT ON family_profiles
+WHEN NEW.patient_id = (SELECT patient_id FROM users WHERE id = NEW.user_id)
+BEGIN
+  SELECT RAISE(ABORT, 'A family profile cannot be your own record');
+END;
+
 --referrals, notifications, and dashboard shortcuts
 CREATE TABLE referrals (
   id INTEGER PRIMARY KEY,
@@ -181,6 +202,7 @@ CREATE INDEX idx_prescriptions_status_refill ON prescriptions(status, next_refil
 CREATE INDEX idx_referrals_patient_status ON referrals(patient_id, status);
 CREATE INDEX idx_notifications_patient_status_created ON notifications(patient_id, status, created_at);
 CREATE INDEX idx_reminders_patient_status_due ON yearly_reminders(patient_id, status, next_due_at);
+CREATE INDEX idx_family_profiles_user ON family_profiles(user_id);
 
 --combines important counts and appointment info for the dashboard
 CREATE VIEW care_overview_view AS

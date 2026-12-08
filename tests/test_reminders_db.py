@@ -11,7 +11,7 @@ def test_reminders_table_and_seed(app):
     rows = conn.execute("SELECT kind, COUNT(*) AS n FROM yearly_reminders GROUP BY kind").fetchall()
     conn.close()
     counts = {row["kind"]: row["n"] for row in rows}
-    assert counts == {"vaccine": 6, "medication_refill": 5}
+    assert counts == {"vaccine": 8, "medication_refill": 5}
 
 
 def test_view_counts_reminders_due_within_30_days(app):
@@ -22,7 +22,7 @@ def test_view_counts_reminders_due_within_30_days(app):
     }
     conn.close()
     #paused reminders and ones more than 30 days away are not counted
-    assert counts == {1: 1, 2: 0, 3: 2, 4: 1, 5: 1, 6: 0}
+    assert counts == {1: 1, 2: 0, 3: 2, 4: 1, 5: 1, 6: 0, 7: 1, 8: 1}
 
 
 @pytest.mark.parametrize(

@@ -11,9 +11,9 @@ HUBS = {
     "providers": (BLUE, "#dcecf8"),
     "departments": (GREEN, "#dcf3e8"),
 }
-TOP_ROW = ["users", "notifications", "follow_up_tasks", "visit_summaries", "appointments", "referrals"]
+TOP_ROW = ["family_profiles", "users", "notifications", "follow_up_tasks", "visit_summaries", "appointments", "referrals"]
 BOTTOM_ROW = ["messages", "test_results", "yearly_reminders", "medications", "prescriptions"]
-CHAINS = {("appointments", "visit_summaries"), ("visit_summaries", "follow_up_tasks"), ("medications", "prescriptions"), ("medications", "yearly_reminders")}
+CHAINS = {("users", "family_profiles"), ("appointments", "visit_summaries"), ("visit_summaries", "follow_up_tasks"), ("medications", "prescriptions"), ("medications", "yearly_reminders")}
 HUB_PORTS = {
     ("top", "patients"): "top", ("top", "departments"): "top", ("top", "providers"): "bottom",
     ("bottom", "patients"): "top", ("bottom", "providers"): "bottom",

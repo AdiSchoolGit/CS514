@@ -14,6 +14,25 @@
   <div class="app-shell">
     <nav class="nav" aria-label="Portal">
       <p class="brand"><span class="brand-heart" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="#bf4466"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.2 5.2 3 1.6-1.8 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></span>Care Overview</p>
+      {% if me and family %}
+      <div class="profile-switcher">
+        <p class="switcher-label" id="switcher-label">Whose records</p>
+        <ul aria-labelledby="switcher-label">
+          <li>
+            <a class="{% if patient is defined and patient and patient.id == me.id %}current{% endif %}" href="{{ url_for('dashboard', patient_id=me.id) }}">
+              <span class="avatar" aria-hidden="true">{{ me.first_name[0] }}</span>{{ me.first_name }} <span class="switcher-meta">(you)</span>
+            </a>
+          </li>
+          {% for person in family %}
+          <li>
+            <a class="{% if patient is defined and patient and patient.id == person.id %}current{% endif %}" href="{{ url_for('dashboard', patient_id=person.id) }}">
+              <span class="avatar" aria-hidden="true">{{ person.first_name[0] }}</span>{{ person.first_name }} <span class="switcher-meta">({{ person.relationship|label|lower }})</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
       <ul>
         {% if not config.LOGIN_REQUIRED %}
         <li>
@@ -47,6 +66,11 @@
           <a class="{% if request.endpoint in ['reminders', 'create_reminder'] %}current{% endif %}" href="{{ url_for('reminders', patient_id=patient.id) }}">Reminders</a>
         </li>
         {% endif %}
+        {% if g.user %}
+        <li>
+          <a class="{% if request.endpoint in ['family', 'add_family_member'] %}current{% endif %}" href="{{ url_for('family') }}">Family</a>
+        </li>
+        {% endif %}
         <li>
           <a class="{% if request.endpoint == 'privacy' %}current{% endif %}" href="{{ url_for('privacy') }}">Privacy</a>
         </li>
@@ -70,6 +94,15 @@
         </ul>
         {% endif %}
       {% endwith %}
+      {% if me and patient is defined and patient and patient.id != me.id %}
+      {% set viewing = family|selectattr('id', 'equalto', patient.id)|first %}
+      {% if viewing %}
+      <p class="family-banner" role="note">
+        You're viewing <strong>{{ patient.name }}</strong>'s records ({{ viewing.relationship|label|lower }}).
+        <a href="{{ url_for('dashboard', patient_id=me.id) }}">Back to your records</a>
+      </p>
+      {% endif %}
+      {% endif %}
       {% block content %}{% endblock %}
     </main>
   </div>

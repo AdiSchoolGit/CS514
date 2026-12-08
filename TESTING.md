@@ -21,7 +21,7 @@ Run the test suite:
 python -m pytest
 ```
 
-The current test suite contains 122 tests.
+The current test suite contains 142 tests.
 
 ## What Is Tested
 
@@ -41,6 +41,8 @@ The automated tests cover:
 - Yearly reminders: constraints, due date rollover, adding, pausing, and deleting
 - Calendar files: event times, yearly repeats, reminder alerts, text escaping, and line folding
 - Patients cannot read, download, or change another patient's reminders or calendar files
+- Family profiles: constraints, the trigger that blocks adding yourself, the all-or-nothing save, adding, validating, switching, and removing
+- Users can open and act on their family members' records, and other accounts cannot
 
 ## Manual UI Checks
 

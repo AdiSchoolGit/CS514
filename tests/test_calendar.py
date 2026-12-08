@@ -87,7 +87,7 @@ def test_text_is_escaped_and_long_lines_folded():
             "description": "Line one\n" + "é" * 80,
         }
     ])
-    assert "SUMMARY:Flu shot\\, clinic\; room \\\\ 2" in body
+    assert r"SUMMARY:Flu shot\, clinic\; room \\ 2" in body
     for line in body.split("\r\n"):
         assert len(line.encode("utf-8")) <= 75
     assert "Line one\\n" + "é" * 80 in unfold(body)

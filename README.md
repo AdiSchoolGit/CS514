@@ -6,7 +6,8 @@ The project uses fictional patients, providers, and medical records. It does not
 
 ## Features
 
-- Select a fictional patient
+- Sign in as a fictional patient
+- Family profiles: add children, grandparents, and others whose care you help with, and switch between their records and yours
 - View recent visits and upcoming appointments
 - View and manage follow-up tasks
 - View messages and mark them as read
@@ -60,7 +61,7 @@ Open the application at:
 http://127.0.0.1:5000
 ```
 
-The database uses sample data for six fictional patients. Running `python db.py --init` again resets the database to the original sample data.
+The database uses sample data for eight fictional patients, including two family members (a child and a grandparent) linked to Maya's account. Running `python db.py --init` again resets the database to the original sample data.
 
 ## Run the Tests
 
@@ -68,7 +69,7 @@ The database uses sample data for six fictional patients. Running `python db.py 
 python -m pytest
 ```
 
-The current test suite contains 122 tests. The tests check database constraints, queries, CRUD operations, dashboard counts, yearly reminders, calendar files, and transaction behavior.
+The current test suite contains 142 tests. The tests check database constraints, queries, CRUD operations, dashboard counts, yearly reminders, calendar files, family profiles, and transaction behavior.
 
 ## Project Structure
 
@@ -105,7 +106,9 @@ This project uses fictional data and is intended for demonstration purposes only
 
 ## Signing in
 
-Each fictional patient has a demo account. The usernames are `maya`, `jordan`, `elena`, `priya`, `marcus`, and `graham`, and they all use the password `careoverview-demo`. A patient only sees their own records.
+The six adult patients each have a demo account. The usernames are `maya`, `jordan`, `elena`, `priya`, `marcus`, and `graham`, and they all use the password `careoverview-demo`. A user only sees their own records and the records of their family profiles.
+
+Sign in as `maya` to see family profiles: her daughter Lily (7) and her grandfather Wei (85) are already on her account.
 
 If you already had a database from before, rebuild it with `python db.py --init` so the accounts exist.
 
@@ -122,3 +125,12 @@ Calendar files work with Apple Calendar, Google Calendar, and Outlook. Opening t
 - Yearly reminders download as all-day events that repeat every year, with an alert one week before.
 
 Appointment times have no time zone, so the calendar app shows them in the user's local time. Each event lasts 30 minutes because the database stores only a start time.
+
+## Family Profiles
+
+The Family page lets a signed-in user add the people whose care they help with, such as a child or a grandparent. Each family member gets their own patient record, linked to the user's account through the `family_profiles` table with a relationship (child, grandchild, parent, grandparent, spouse or partner, sibling, or other).
+
+- **Switching:** the "Whose records" list in the menu switches between your records and each family member's. Every page works the same for a family member, and a banner shows whose records are open.
+- **Adding:** enter a name, date of birth, and relationship. The new patient record and the link to your account are saved in one transaction, so a failure saves neither. Email is optional because young children may not have one.
+- **Removing:** removes the profile from your account only. The family member's records are kept.
+- **Privacy:** a user can open only their own records and their own family profiles. Records of anyone else return "That page does not exist." A trigger stops a user from adding their own record as a family profile.

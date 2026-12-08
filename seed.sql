@@ -672,3 +672,71 @@ INSERT INTO yearly_reminders (
     date('now', 'localtime', '+45 days'), NULL, 'active'),
   (11, 6, 12, 'medication_refill', 'Renew Lisinopril prescription', NULL,
     date('now', 'localtime', '+5 days'), NULL, 'paused');
+
+--family members whose care Maya helps manage: her daughter Lily and her grandfather Wei
+INSERT INTO patients (id, first_name, last_name, dob, email, phone) VALUES
+  (7, 'Lily', 'Chen', '2019-05-14', NULL, NULL),
+  (8, 'Wei', 'Chen', '1941-10-02', NULL, '555-0149');
+
+INSERT INTO appointments (
+  id, patient_id, provider_id, starts_at, visit_type, location, reason, status, check_in_status, prep_notes
+) VALUES
+  (
+    14, 7, 1,
+    datetime('now', 'localtime', '+12 days', 'start of day', '+15 hours'),
+    'office', 'Clinic Room 1', 'Well-child checkup', 'scheduled', 'available',
+    'Bring the school vaccine form and a list of questions.'
+  ),
+  (
+    15, 8, 2,
+    datetime('now', 'localtime', '+6 days', 'start of day', '+10 hours'),
+    'office', 'Heart Clinic Room 2', 'Blood pressure check', 'scheduled', 'available',
+    'Bring all current medications in their bottles.'
+  );
+
+INSERT INTO follow_up_tasks (
+  id, patient_id, visit_summary_id, title, details, task_type, due_at, status, priority, completed_at
+) VALUES
+  (
+    21, 7, NULL, 'Fill out school vaccine form',
+    'The school needs the form signed before the checkup.',
+    'general', date('now', 'localtime', '+5 days'), 'open', 'normal', NULL
+  ),
+  (
+    22, 8, NULL, 'Request Amlodipine refill',
+    'The prescription is due for a refill.',
+    'medication', date('now', 'localtime', '+1 days'), 'open', 'high', NULL
+  );
+
+INSERT INTO messages (id, patient_id, provider_id, subject, body, sent_at, read_at, status) VALUES
+  (
+    12, 7, 1, 'School form received',
+    'We received the school vaccine form request. It will be ready at the checkup.',
+    datetime('now', 'localtime', '-1 days'), NULL, 'unread'
+  );
+
+INSERT INTO medications (id, patient_id, name, dosage, frequency, started_at, status) VALUES
+  (13, 8, 'Amlodipine', '5 mg', 'Once daily', date('now', 'localtime', '-700 days'), 'active'),
+  (14, 8, 'Vitamin D', '1000 IU', 'Once daily', date('now', 'localtime', '-300 days'), 'active');
+
+INSERT INTO prescriptions (
+  id, medication_id, provider_id, pharmacy, refills_remaining, last_filled_at, next_refill_at, status
+) VALUES
+  (
+    10, 13, 2, 'River City Pharmacy', 2,
+    date('now', 'localtime', '-29 days'),
+    date('now', 'localtime', '+1 days'),
+    'refill_due'
+  );
+
+INSERT INTO yearly_reminders (
+  id, patient_id, medication_id, kind, title, details, next_due_at, last_done_at, status
+) VALUES
+  (12, 7, NULL, 'vaccine', 'Flu shot', 'Children''s flu shots are offered at the checkup.',
+    date('now', 'localtime', '+8 days'), date('now', 'localtime', '-357 days'), 'active'),
+  (13, 8, NULL, 'vaccine', 'Flu shot', 'High-dose flu shots are offered for adults 65 and older.',
+    date('now', 'localtime', '-3 days'), date('now', 'localtime', '-368 days'), 'active');
+
+INSERT INTO family_profiles (id, user_id, patient_id, relationship) VALUES
+  (1, 1, 7, 'child'),
+  (2, 1, 8, 'grandparent');

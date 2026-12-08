@@ -4,6 +4,21 @@ Care Overview is a CS 514 database project built around a fictional patient port
 
 The project uses fictional patients, providers, and medical records. It does not connect to MyChart or any real healthcare system.
 
+## Quick start
+
+You need Python 3 installed. The first run also needs internet.
+
+- **Mac:** double-click `run.command`
+- **Windows:** double-click `run.bat`
+
+The app opens at http://127.0.0.1:5001.
+Sign in with a patient's first name, such as `graham`.
+The password is in the [Signing in](#signing-in) section.
+
+To stop it, press Ctrl+C in the window that opened.
+
+Note: every start resets the sample data.
+
 ## Features
 
 - Sign in as a fictional patient

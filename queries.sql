@@ -134,3 +134,23 @@ WHERE a.patient_id = ?
   AND a.status = 'scheduled'
   AND a.starts_at > datetime('now', 'localtime')
 ORDER BY a.starts_at;
+
+-- family profiles on a user's account, with each person's counts from the overview view
+SELECT
+  fp.id AS profile_id,
+  fp.relationship,
+  p.first_name || ' ' || p.last_name AS family_member,
+  p.dob,
+  v.open_task_count,
+  v.unread_message_count,
+  v.next_appointment_at
+FROM family_profiles fp
+JOIN patients p ON p.id = fp.patient_id
+JOIN care_overview_view v ON v.patient_id = p.id
+WHERE fp.user_id = ?
+ORDER BY p.dob DESC;
+
+-- every patient a user may open: their own record plus their family profiles
+SELECT patient_id FROM users WHERE id = ?
+UNION
+SELECT patient_id FROM family_profiles WHERE user_id = ?;

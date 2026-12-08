@@ -19,11 +19,32 @@
   --peach-ink: #a1482a;
   --rose-ink: #a3354f;
   --shadow: 0 6px 20px rgba(191, 68, 102, 0.08);
+  --shadow-card: 0 4px 24px rgba(191, 68, 102, 0.06);
+  --shadow-focus-card: 0 8px 28px rgba(191, 68, 102, 0.12);
+  --on-accent: #ffffff;
+  --focus: #8f7ae0;
+  --border-strong: #f2c2d2;
+  --divider: #fbeaf0;
+  --badge-bg: #f1eaee;
+  --btn-outline: #f0b8ca;
+  --danger: #b2433d;
+  --danger-dark: #962f2a;
+  --danger-soft: #fdeceb;
+  --danger-border: #f1cfcc;
+  --field-bg: #fffdfd;
+  --empty-bg: #fffafc;
+  --nav-bg: rgba(255, 255, 255, 0.85);
+  --glow-1: #ffe9f0;
+  --glow-2: #eef8ff;
+  --hero-from: #ffe3ec;
+  --hero-to: #fff1f5;
+  --hero-border: #f6c9d8;
+  --mint-border: #bfe8d4;
 
   color: var(--text);
   background: var(--bg);
   font-family: "Nunito", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  font-size: 16px;
+  font-size: 100%;
   line-height: 1.5;
 }
 
@@ -34,8 +55,8 @@
 body {
   margin: 0;
   background:
-    radial-gradient(circle at 12% 0%, #ffe9f0 0, transparent 320px),
-    radial-gradient(circle at 100% 30%, #eef8ff 0, transparent 360px),
+    radial-gradient(circle at 12% 0%, var(--glow-1) 0, transparent 320px),
+    radial-gradient(circle at 100% 30%, var(--glow-2) 0, transparent 360px),
     var(--bg);
   min-height: 100vh;
 }
@@ -67,12 +88,12 @@ a:hover {
 
 .app-shell {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: 14.5rem minmax(0, 1fr);
   min-height: 100vh;
 }
 
 .nav {
-  background: rgba(255, 255, 255, 0.85);
+  background: var(--nav-bg);
   border-right: 2px dashed var(--border);
   padding: 24px 16px;
 }
@@ -82,7 +103,7 @@ a:hover {
   align-items: center;
   gap: 8px;
   margin: 0 0 20px;
-  font-size: 18px;
+  font-size: 1.125rem;
   font-weight: 800;
   color: var(--pink);
 }
@@ -133,7 +154,7 @@ a:hover {
 
 .nav a.current {
   background: var(--pink);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .profile-switcher {
@@ -144,7 +165,7 @@ a:hover {
 
 .switcher-label {
   margin: 0 0 8px 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -172,13 +193,13 @@ a:hover {
   border-radius: 50%;
   background: var(--pink-soft);
   color: var(--pink-dark);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
 }
 
 .switcher-meta {
   font-weight: 600;
-  font-size: 13px;
+  font-size: 0.8125rem;
   opacity: 0.75;
 }
 
@@ -188,7 +209,7 @@ a:hover {
   border-radius: 16px;
   background: var(--lavender);
   color: var(--lavender-ink);
-  font-size: 15px;
+  font-size: 0.9375rem;
   line-height: 1.5;
 }
 
@@ -222,12 +243,12 @@ a:hover {
 .family-card-head .avatar {
   width: 44px;
   height: 44px;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .family-card h2 {
   margin: 0;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 
 .family-card .row-actions {
@@ -244,7 +265,7 @@ a:hover {
   background: var(--butter);
   color: var(--butter-ink);
   border-radius: 14px;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 
 .content {
@@ -254,20 +275,20 @@ a:hover {
 
 h1 {
   margin: 0 0 8px;
-  font-size: 30px;
+  font-size: 1.875rem;
   line-height: 1.2;
   font-weight: 800;
 }
 
 h2 {
   margin: 0 0 12px;
-  font-size: 19px;
+  font-size: 1.1875rem;
   font-weight: 800;
 }
 
 h3 {
   margin: 16px 0 8px;
-  font-size: 15px;
+  font-size: 0.9375rem;
   font-weight: 800;
 }
 
@@ -278,7 +299,7 @@ p {
 .intro,
 .meta {
   color: var(--muted);
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .page-header {
@@ -300,7 +321,7 @@ p {
   border-radius: 22px;
   padding: 26px 30px;
   margin-bottom: 24px;
-  box-shadow: 0 4px 24px rgba(191, 68, 102, 0.06);
+  box-shadow: var(--shadow-card);
 }
 
 .overview {
@@ -334,7 +355,7 @@ p {
 .counts .tile-butter { background: var(--butter); color: var(--butter-ink); }
 
 .counts dt {
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
 }
 
@@ -354,13 +375,13 @@ p {
 }
 
 .counts div:focus-within {
-  outline: 3px solid #8f7ae0;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
 .counts dd {
   margin: 4px 0 0;
-  font-size: 34px;
+  font-size: 2.125rem;
   font-weight: 800;
   line-height: 1.1;
 }
@@ -375,14 +396,14 @@ p {
 
 .facts dt {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: lowercase;
 }
 
 .facts dd {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .patient-list,
@@ -410,12 +431,12 @@ p {
 
 .patient-row:hover {
   transform: translateY(-2px);
-  border-color: #f2c2d2;
+  border-color: var(--border-strong);
 }
 
 .patient-row h2 {
   margin: 0 0 4px;
-  font-size: 19px;
+  font-size: 1.1875rem;
 }
 
 .patient-who {
@@ -434,7 +455,7 @@ p {
   background: var(--pink-soft);
   color: var(--rose-ink);
   font-weight: 800;
-  font-size: 18px;
+  font-size: 1.125rem;
 }
 
 .patient-row:nth-child(3n + 2) .avatar { background: var(--mint); color: var(--mint-ink); }
@@ -443,7 +464,7 @@ p {
 .patient-row > a {
   flex: none;
   background: var(--pink);
-  color: #ffffff;
+  color: var(--on-accent);
   text-decoration: none;
   padding: 9px 18px;
   border-radius: 999px;
@@ -451,11 +472,11 @@ p {
 
 .patient-row > a:hover {
   background: var(--pink-dark);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .record {
-  border-top: 1px solid #fbeaf0;
+  border-top: 1px solid var(--divider);
   padding: 10px 0;
 }
 
@@ -550,7 +571,7 @@ details.more > summary {
   display: inline-block;
   background: var(--pink-soft);
   color: var(--rose-ink);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 700;
   padding: 3px 12px;
   border-radius: 999px;
@@ -575,16 +596,16 @@ details.add-form[open] > summary h2 {
 
 .card-link {
   margin: 10px 0 0;
-  font-size: 14px;
+  font-size: 0.875rem;
 }
 
 .badge {
   display: inline-block;
-  background: #f1eaee;
+  background: var(--badge-bg);
   color: var(--text);
   border-radius: 999px;
   padding: 2px 10px;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.5;
 }
@@ -628,13 +649,13 @@ details.add-form[open] > summary h2 {
 button {
   appearance: none;
   background: var(--pink);
-  color: #ffffff;
+  color: var(--on-accent);
   border: 0;
   border-radius: 999px;
   min-height: 40px;
   padding: 8px 18px;
   font: inherit;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 800;
   cursor: pointer;
   box-shadow: 0 3px 0 var(--pink-dark);
@@ -644,7 +665,7 @@ button {
 .button:hover,
 button:hover {
   background: var(--pink-dark);
-  color: #ffffff;
+  color: var(--on-accent);
 }
 
 .button:active,
@@ -657,10 +678,10 @@ button:active {
 .row-actions button {
   min-height: 34px;
   padding: 5px 16px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   background: var(--surface);
   color: var(--pink);
-  border: 1.5px solid #f0b8ca;
+  border: 1.5px solid var(--btn-outline);
   box-shadow: none;
 }
 
@@ -674,13 +695,13 @@ button:active {
 a.button-quiet {
   min-height: 34px;
   padding: 5px 16px;
-  font-size: 13px;
+  font-size: 0.8125rem;
   display: inline-flex;
   align-items: center;
   text-decoration: none;
   background: var(--surface);
   color: var(--pink);
-  border: 1.5px solid #f0b8ca;
+  border: 1.5px solid var(--btn-outline);
   box-shadow: none;
 }
 
@@ -704,7 +725,7 @@ a.button-quiet {
   width: auto;
   min-height: 34px;
   padding: 4px 10px;
-  font-size: 13px;
+  font-size: 0.8125rem;
 }
 
 .record .calendar-form {
@@ -714,15 +735,15 @@ a.button-quiet {
 .button-danger,
 .record .button-danger {
   background: transparent;
-  color: #b2433d;
+  color: var(--danger);
   box-shadow: none;
-  border: 1.5px solid #f1cfcc;
+  border: 1.5px solid var(--danger-border);
 }
 
 .button-danger:hover,
 .record .button-danger:hover {
-  background: #fdeceb;
-  color: #962f2a;
+  background: var(--danger-soft);
+  color: var(--danger-dark);
 }
 
 button:disabled {
@@ -745,7 +766,7 @@ button:disabled {
 label {
   display: block;
   margin-bottom: 4px;
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -756,7 +777,7 @@ textarea {
   max-width: 420px;
   border: 2px solid var(--border);
   border-radius: 14px;
-  background: #fffdfd;
+  background: var(--field-bg);
   color: var(--text);
   font: inherit;
   padding: 8px 12px;
@@ -766,7 +787,7 @@ textarea {
 input:hover,
 select:hover,
 textarea:hover {
-  border-color: #f2c2d2;
+  border-color: var(--border-strong);
 }
 
 textarea {
@@ -779,7 +800,7 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible {
-  outline: 3px solid #8f7ae0;
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
@@ -811,7 +832,7 @@ textarea:focus-visible {
 
 .empty {
   color: var(--muted);
-  background: #fffafc;
+  background: var(--empty-bg);
   border: 2px dashed var(--border);
   border-radius: 16px;
   padding: 14px 16px;
@@ -932,11 +953,11 @@ textarea:focus-visible {
   }
 
   .counts dd {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
 
   h1 {
-    font-size: 25px;
+    font-size: 1.5625rem;
   }
 }
 
@@ -946,23 +967,23 @@ textarea:focus-visible {
 
 .summary {
   margin: 0 0 12px;
-  font-size: 17px;
+  font-size: 1.0625rem;
   line-height: 1.5;
 }
 
 .focus {
-  background: linear-gradient(135deg, #ffe3ec, #fff1f5);
-  border: 2px solid #f6c9d8;
+  background: linear-gradient(135deg, var(--hero-from), var(--hero-to));
+  border: 2px solid var(--hero-border);
   border-radius: 26px;
   padding: 28px 32px 30px;
   margin-bottom: 28px;
-  box-shadow: 0 8px 28px rgba(191, 68, 102, 0.12);
+  box-shadow: var(--shadow-focus-card);
 }
 
 .focus-label {
   margin: 0 0 6px;
   color: var(--pink-dark);
-  font-size: 13px;
+  font-size: 0.8125rem;
   font-weight: 800;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -970,13 +991,13 @@ textarea:focus-visible {
 
 .focus h2 {
   margin: 0 0 4px;
-  font-size: 25px;
+  font-size: 1.5625rem;
   line-height: 1.25;
 }
 
 .focus .meta {
   margin: 0 0 20px;
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .focus-button {
@@ -984,13 +1005,13 @@ textarea:focus-visible {
   align-items: center;
   min-height: 48px;
   padding: 10px 28px;
-  font-size: 16px;
+  font-size: 1rem;
   text-decoration: none;
 }
 
 .focus-done {
   background: var(--mint);
-  border-color: #bfe8d4;
+  border-color: var(--mint-border);
   box-shadow: none;
 }
 
@@ -1013,7 +1034,7 @@ textarea:focus-visible {
   display: flex;
   align-items: flex-start;
   gap: 6px;
-  border-top: 1px solid #fbeaf0;
+  border-top: 1px solid var(--divider);
   padding: 2px 0;
 }
 
@@ -1108,7 +1129,7 @@ textarea:focus-visible {
   }
 
   .focus h2 {
-    font-size: 22px;
+    font-size: 1.375rem;
   }
 
   .focus-button {
@@ -1124,7 +1145,7 @@ textarea:focus-visible {
   background: none;
   color: var(--text);
   padding: 9px 14px;
-  font-size: 16px;
+  font-size: 1rem;
   box-shadow: none;
   white-space: nowrap;
 }
@@ -1132,4 +1153,174 @@ textarea:focus-visible {
 .nav button.logout:hover {
   background: var(--pink-soft);
   color: var(--pink-dark);
+}
+
+/* ---------------------------------------------------------------
+   Display preferences (text size + contrast)
+   Set on <html> by static/display.js: data-text-size, data-contrast
+   --------------------------------------------------------------- */
+
+:root[data-text-size="large"] {
+  font-size: 125%;
+}
+
+:root[data-text-size="xlarge"] {
+  font-size: 150%;
+}
+
+:root[data-contrast="high"] {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --text: #000000;
+  --muted: #3d3d3d;
+  --border: #1a1a1a;
+  --pink: #8a0f3a;
+  --pink-dark: #5c0a26;
+  --pink-soft: #fff0f5;
+  --mint: #e6f8ef;
+  --mint-ink: #0a4a2c;
+  --butter: #fff6d6;
+  --butter-ink: #523400;
+  --lavender: #f0ecff;
+  --lavender-ink: #2f2278;
+  --sky: #e6f3ff;
+  --sky-ink: #073a63;
+  --peach: #fff0e6;
+  --peach-ink: #68260d;
+  --rose-ink: #6a0b2a;
+  --shadow: none;
+  --shadow-card: none;
+  --shadow-focus-card: none;
+  --on-accent: #ffffff;
+  --focus: #0000cc;
+  --border-strong: #000000;
+  --divider: #595959;
+  --badge-bg: #ececec;
+  --btn-outline: #8a0f3a;
+  --danger: #8c1c14;
+  --danger-dark: #600f0a;
+  --danger-soft: #fff0ef;
+  --danger-border: #8c1c14;
+  --field-bg: #ffffff;
+  --empty-bg: #ffffff;
+  --nav-bg: #ffffff;
+  --glow-1: #ffffff;
+  --glow-2: #ffffff;
+  --hero-from: #ffffff;
+  --hero-to: #ffffff;
+  --hero-border: #1a1a1a;
+  --mint-border: #0a4a2c;
+}
+
+/* Colored tiles and badges also get an outline, so meaning never rests on color alone. */
+:root[data-contrast="high"] .badge,
+:root[data-contrast="high"] .counts div,
+:root[data-contrast="high"] details.more > summary {
+  border: 2px solid currentColor;
+}
+
+:root[data-contrast="high"] .card,
+:root[data-contrast="high"] .patient-row {
+  border-width: 2px;
+}
+
+:root[data-contrast="high"] .nav {
+  border-right: 2px solid var(--border);
+}
+
+.display-menu {
+  margin: 20px 0 0;
+}
+
+.display-menu > summary {
+  display: block;
+  position: relative;
+  cursor: pointer;
+  padding: 9px 14px;
+  border-radius: 999px;
+  color: var(--text);
+  font-weight: 700;
+  list-style: none;
+}
+
+.display-menu > summary:hover {
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+}
+
+.display-menu > summary {
+  padding-right: 36px;
+}
+
+.display-menu > summary::after {
+  content: "";
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-right: 2.5px solid currentColor;
+  border-bottom: 2.5px solid currentColor;
+  transform: translateY(-70%) rotate(45deg);
+  transition: transform 0.2s;
+}
+
+.display-menu[open] > summary::after {
+  transform: translateY(-30%) rotate(-135deg);
+}
+
+.display-group {
+  margin: 12px 0 0;
+  padding: 0 4px;
+  border: 0;
+}
+
+.display-group legend {
+  padding: 0;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.display-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.display-options button {
+  min-height: 36px;
+  padding: 4px 12px;
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--pink);
+  box-shadow: none;
+  font-size: 0.8125rem;
+}
+
+.display-options button:hover {
+  background: var(--pink-soft);
+  color: var(--pink-dark);
+}
+
+.display-options button[aria-pressed="true"] {
+  background: var(--pink);
+  color: var(--on-accent);
+}
+
+.display-options button[aria-pressed="true"]::before {
+  content: "\2713\FE0E\00a0";
+}
+
+summary:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 800px) {
+  .nav {
+    max-height: 100vh;
+    overflow-y: auto;
+  }
 }
